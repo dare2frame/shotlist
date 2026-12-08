@@ -124,6 +124,11 @@ details.scn:not([open]){padding-bottom:4px}
 .sact{margin:2px 0 0;font-size:16px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .stech{margin:4px 0 0;font-size:13px;color:var(--mute)}
 .mact{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.grip{width:44px;height:44px;align-self:center;border:0;border-radius:12px;background:var(--panel);color:var(--mute);cursor:grab;touch-action:none;display:grid;place-items:center;padding:0}
+.grip:active{cursor:grabbing}
+.card.dragging{box-shadow:0 18px 44px rgba(0,0,0,.28);transform:rotate(1deg) scale(1.02);opacity:.96}
+.ph{border:2px dashed var(--acc);border-radius:18px;min-height:60px}
+body.drag-on{user-select:none;-webkit-user-select:none}
 .grid .mini{grid-template-columns:minmax(0,1fr);border-left:0;border-top:5px solid var(--c);padding:0 0 10px;align-items:stretch;align-content:start}
 .grid .mini.done{border-top-color:var(--ok)}
 .grid .mph{width:100%;aspect-ratio:4/3;border:0;border-radius:0}
@@ -384,7 +389,7 @@ ${(s.photos||[]).map((p,i)=>{const src=imgSrc(p);return src?`<div class="pw"><bu
 const mini=s=>{const ph=firstPhoto(s);return`<article class="card mini${s.done?' done':''}" data-id="${esc(s.id)}" style="${cvar(s)}">
 <div class="mphw"><button class="mph" ${ph?`data-zoom="${ph[1]}" aria-label="Agrandir la photo"`:'data-act="open" aria-label="Déplier le plan"'}>${ph?`<img src="${esc(ph[0])}" alt="" loading="lazy">${s.photos.length>1?`<em>+${s.photos.length-1}</em>`:''}`:`<b>${esc(s.n)}</b>`}</button><button type="button" class="mdone" data-done="1" aria-pressed="${!!s.done}" aria-label="${s.done?'Plan fait, toucher pour annuler':'Marquer le plan comme fait'}">✓</button></div>
 <div class="mtx"><p class="mhead"><b>Plan ${esc(s.n)}</b>${s.lieu?' · '+esc(s.lieu):''}${s.creneau?' · '+esc(s.creneau):''}</p><p class="sact">${esc(s.action||'Action à décrire')}</p><p class="stech">${esc([LIV[s.liv],s.valeur,s.angle,s.mvt].filter(Boolean).join(' · '))}</p></div>
-<div class="mact"><button class="ghost" data-act="open">Déplier</button></div>
+<div class="mact">${ui.grp==='video'&&!ui.hide?`<button type="button" class="grip" data-grip="1" aria-label="Glisser pour déplacer le plan" title="Glisser pour déplacer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg></button>`:''}<button class="ghost" data-act="open">Déplier</button></div>
 </article>`};
 const cards=a=>`<div class="cards${ui.view==='resume'&&ui.layout==='grid'?' grid':''}">${a.map(s=>ui.view==='resume'&&!openCards.has(s.id)?mini(s):card(s)).join('')}</div>`;
 const strip=a=>`<div class="strip">${a.map(s=>{const p=firstPhoto(s);return`<button class="fr${s.done?' ok':''}" style="${cvar(s)}" data-goto="${esc(s.id)}" title="${esc('Plan '+s.n+(s.action?' : '+s.action:''))}"><span class="pic" style="aspect-ratio:${RATIO[s.liv]||'16/9'}">${p?`<img src="${esc(p[0])}" alt="" loading="lazy">`:`<b>${esc(s.n)}</b>`}</span><span class="cap"><em>${esc(s.n)}${s.done?' ✓':''}</em> ${esc(label(s))}</span></button>`}).join('')}</div>`;
@@ -484,6 +489,24 @@ if(t.dataset.f==='video'){const c=t.closest('.card'),old=c?.dataset.prev||'',nv=
 if(['lieu','creneau','n','video','scene'].includes(t.dataset.f))pendingRender=true});
 L.addEventListener('focusin',e=>{const t=e.target;if(t.dataset?.f==='video'){const c=t.closest('.card');if(c&&c.dataset.prev===undefined)c.dataset.prev=t.value.trim()}});
 L.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!typing())render()},0));
+let drag=null;
+L.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-grip]');if(!g||drag)return;const card=g.closest('.card');if(!card)return;e.preventDefault();
+const r=card.getBoundingClientRect(),ph=document.createElement('div');ph.className='ph';ph.style.height=r.height+'px';card.after(ph);
+drag={card,ph,orig:card.getAttribute('style')||'',dx:e.clientX-r.left,dy:e.clientY-r.top,x:e.clientX,y:e.clientY,sec:card.closest('section.grp')};
+card.style.cssText=drag.orig+';position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;z-index:30;pointer-events:none';card.classList.add('dragging');document.body.classList.add('drag-on');
+try{g.setPointerCapture(e.pointerId)}catch(err){}requestAnimationFrame(dragLoop)});
+function dragMove(){const d=drag;if(!d)return;d.card.style.left=(d.x-d.dx)+'px';d.card.style.top=(d.y-d.dy)+'px';
+const el=document.elementFromPoint(d.x,d.y);if(!el||el.closest('section.grp')!==d.sec)return;
+const t=el.closest('.card');if(t&&t!==d.card&&t.parentElement&&t.parentElement.classList.contains('cards')){const rr=t.getBoundingClientRect(),grid=t.parentElement.classList.contains('grid');(grid?d.x<rr.left+rr.width/2:d.y<rr.top+rr.height/2)?t.before(d.ph):t.after(d.ph);return}
+const box=el.closest('details.scn');if(box&&box.open){const c=box.querySelector('.cards');if(c&&!c.contains(d.ph))c.appendChild(d.ph)}}
+function dragLoop(){if(!drag)return;const m=90,bottom=innerHeight-m-(innerWidth<=700?80:0);if(drag.y<m)scrollBy(0,-14);else if(drag.y>bottom)scrollBy(0,14);dragMove();requestAnimationFrame(dragLoop)}
+document.addEventListener('pointermove',e=>{if(!drag)return;drag.x=e.clientX;drag.y=e.clientY;dragMove()});
+function dragEnd(e){if(drag&&e&&e.clientX!==undefined){drag.x=e.clientX;drag.y=e.clientY;dragMove()}const d=drag;if(!d)return;drag=null;document.body.classList.remove('drag-on');d.ph.replaceWith(d.card);d.card.setAttribute('style',d.orig);d.card.classList.remove('dragging');
+const SEP=String.fromCharCode(1);let n=0,moved=0;
+d.sec.querySelectorAll('details.scn').forEach(box=>{const sc=(box.dataset.sc||'').split(SEP)[1]||'';const scene=sc===NOSC?'':sc;
+box.querySelectorAll('.cards > .card').forEach(c=>{const s=shots.get(c.dataset.id);if(!s)return;n++;if(s.n!==n||(s.scene||'')!==scene){s.n=n;s.scene=scene;s.sugg=false;save(s.id);moved++}})});
+render();if(moved)st('Ordre des plans enregistré')}
+document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
 L.addEventListener('toggle',e=>{const k=e.target.dataset?.sc;if(k===undefined)return;ui.closed=ui.closed.filter(x=>x!==k);if(!e.target.open)ui.closed.push(k);keep()},true);
 L.addEventListener('click',e=>{const fr=e.target.closest('[data-goto]');if(fr){const id=fr.dataset.goto,s=shots.get(id);if(!s)return;ui.view='resume';openCards.clear();openCards.add(id);const k=(s.video||'')+'\u0001'+(s.scene||NOSC);ui.closed=ui.closed.filter(x=>x!==k);keep();render();const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(el)el.scrollIntoView({block:'start'});return}
 const ab=e.target.closest('.addin');if(ab){addShot(ab.dataset.v,ab.dataset.s);return}
