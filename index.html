@@ -440,7 +440,7 @@ const typing=()=>{const a=document.activeElement;return a&&a.closest('#list')&&/
 const soon=()=>{if(typing())pendingRender=true;else render()};
 
 const edits={};
-const dirty=new Set(lsGet('sl-dirty')||[]);
+const dirty=new Set(lsGet('sl-dirty')||[]),busyIds=new Set();
 const saveCache=()=>{if(!user)return;lsSet('sl-cache',{uid:user.id,shots:[...shots.values()],projets:[...projets.values()]});lsSet('sl-dirty',[...dirty])};
 let flushT=0,flushing=false;
 function mark(k,now){dirty.add(k);edits[k]=Date.now();saveCache();clearTimeout(flushT);flushT=setTimeout(flush,now?0:700)}
@@ -455,7 +455,7 @@ flushing=true;st('Enregistrement…');
 try{const keys=[...dirty].sort((a,b)=>(a[0]==='p'?0:1)-(b[0]==='p'?0:1));
 for(const k of keys){const id=k.slice(2);let r;
 if(k[0]==='p'){const p=projets.get(id);r=p?await sb.from('projets').upsert(prjRow(p)):await sb.from('projets').delete().eq('id',id)}
-else{const s=shots.get(id);if(s){const p=projets.get(pid(s));if(p&&p.virtual){const q=await sb.from('projets').upsert(prjRow(p));if(q.error)throw q.error;p.virtual=false}await uploadPending(s);r=await sb.from('shots').upsert(shotRow(s))}else r=await sb.from('shots').delete().eq('id',id)}
+else{const s=shots.get(id);if(s){const p=projets.get(pid(s));if(p&&p.virtual){const q=await sb.from('projets').upsert(prjRow(p));if(q.error)throw q.error;p.virtual=false}await uploadPending(s);r=await sb.from('shots').upsert(shotRow(shots.get(id)||s))}else r=await sb.from('shots').delete().eq('id',id)}
 if(r.error)throw r.error;dirty.delete(k);edits[k]=Date.now()}
 saveCache();st(dirty.size?'Modifications en attente…':'Enregistré')}
 catch(e){st('Échec de l\'enregistrement, nouvel essai dans 15 s');setTimeout(flush,15000)}
@@ -464,14 +464,14 @@ addEventListener('online',()=>{flush();loadAll()});setInterval(()=>{if(dirty.siz
 async function loadAll(){if(!sb||!user)return;if(!navigator.onLine){st('Hors connexion : modifications en attente');return}
 const [a,b]=await Promise.all([sb.from('projets').select('*'),sb.from('shots').select('*').limit(5000)]);
 if(a.error||b.error){st('Données injoignables pour l\'instant, ce qui s\'affiche peut être ancien');return}
-const keepP=new Map([...projets].filter(([id])=>dirty.has('p:'+id))),keepS=new Map([...shots].filter(([id])=>dirty.has('s:'+id)));
+const keepP=new Map([...projets].filter(([id])=>dirty.has('p:'+id))),keepS=new Map([...shots].filter(([id])=>dirty.has('s:'+id)||busyIds.has(id)));
 projets.clear();for(const r of a.data)projets.set(r.id,fromPrj(r));for(const [id,p] of keepP)projets.set(id,p);
 shots.clear();for(const r of b.data)shots.set(r.id,fromShot(r));for(const [id,s] of keepS)shots.set(id,s);
 for(const k of dirty){const id=k.slice(2);if(k[0]==='p'&&!keepP.has(id))projets.delete(id);if(k[0]==='s'&&!keepS.has(id))shots.delete(id)}
 if(undo)for(const s of undo.shots)shots.delete(s.id);
 loaded=true;saveCache();render();st('À jour');flush()}
 function applyRow(kind,pl){const row=pl.new&&pl.new.id?pl.new:null;const id=(row||pl.old||{}).id;if(!id)return;const k=kind+':'+id;
-if(dirty.has(k)||(edits[k]&&Date.now()-edits[k]<4000))return;
+if(dirty.has(k)||busyIds.has(id)||(edits[k]&&Date.now()-edits[k]<4000))return;
 if(pl.eventType==='DELETE'){if(kind==='s')shots.delete(id);else projets.delete(id)}else if(kind==='s')shots.set(id,fromShot(row));else projets.set(id,fromPrj(row));
 saveCache();soon()}
 let channel=null;
@@ -522,9 +522,9 @@ if(b.dataset.zoom!==undefined){$('#lb img').src=imgSrc(s.photos[+b.dataset.zoom]
 if(b.dataset.rm!==undefined){const gone=s.photos[+b.dataset.rm];s.photos=s.photos.filter((_,i)=>i!==+b.dataset.rm);removePhotos([gone]);save(s.id,1);render();return}
 if(b.dataset.act==='dup'){const id=newId();const n={...JSON.parse(JSON.stringify(s)),id,n:nextN(s.video),done:false,sugg:false};shots.set(id,n);openCards.add(id);save(id,1);render();return}
 if(b.dataset.act==='del'){softDelete([s],'Plan '+s.n+' supprimé')}});
-L.addEventListener('change',async e=>{const t=e.target;if(t.type!=='file')return;const c=t.closest('.card'),s=shots.get(c?.dataset.id);if(!s||!t.files.length)return;t.closest('.add').classList.add('busy');
-for(const file of [...t.files]){try{st('Envoi de la photo…');const p=await uploadPhoto(file,s);if(p)s.photos=[...(s.photos||[]),p]}catch(err){st('Photo non envoyée : format non lu par le navigateur')}}
-s.sugg=false;save(s.id,1);render()});
+L.addEventListener('change',async e=>{const t=e.target;if(t.type!=='file')return;const c=t.closest('.card'),id=c?.dataset.id,s0=shots.get(id);if(!s0||!t.files.length)return;const files=[...t.files];t.value='';t.closest('.add').classList.add('busy');busyIds.add(id);
+try{for(const file of files){try{st('Envoi de la photo…');const p=await uploadPhoto(file,s0);const s=shots.get(id);if(p&&s){s.photos=[...(s.photos||[]),p];s.sugg=false;save(id,1)}}catch(err){st('Photo non envoyée : format non lu par le navigateur')}}}
+finally{busyIds.delete(id);render()}});
 function shrink(file,max,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const r=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*r);cv.height=Math.round(im.naturalHeight*r);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>b?res({b,cv}):rej(),'image/jpeg',q)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('shotlist',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const idbDo=async(mode,fn)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('photos',mode);const r=fn(t.objectStore('photos'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})};
@@ -533,7 +533,9 @@ async function putPhoto(blob,s){const path=user.id+'/'+s.id+'/'+uid4()+'.jpg';co
 async function uploadPhoto(file,s){const {b}=await shrink(file,1600,.82);
 if(sb&&user&&navigator.onLine){try{return{path:await putPhoto(b,s)}}catch(e){}}
 const key=uid4();await idbDo('readwrite',o=>o.put(b,key));const {cv}=await shrink(file,480,.7);st('Photo gardée sur cet appareil, envoi au retour du réseau');return{pending:key,data:cv.toDataURL('image/jpeg',.7)}}
-async function uploadPending(s){if(!(s.photos||[]).some(p=>p&&p.pending))return;const out=[];for(const p of s.photos){if(p&&p.pending){const blob=await idbDo('readonly',o=>o.get(p.pending));if(blob){const path=await putPhoto(blob,s);await idbDo('readwrite',o=>o.delete(p.pending));out.push({path})}}else out.push(p)}s.photos=out;saveCache()}
+async function uploadPending(s){if(!(s.photos||[]).some(p=>p&&p.pending))return;busyIds.add(s.id);try{const done={};
+for(const p of s.photos){if(p&&p.pending){const blob=await idbDo('readonly',o=>o.get(p.pending));if(blob){done[p.pending]={path:await putPhoto(blob,s)};await idbDo('readwrite',o=>o.delete(p.pending))}else done[p.pending]=null}}
+const fix=o=>{if(o)o.photos=(o.photos||[]).map(p=>p&&p.pending&&p.pending in done?done[p.pending]:p).filter(Boolean)};fix(s);const cur=shots.get(s.id);if(cur&&cur!==s)fix(cur);saveCache()}finally{busyIds.delete(s.id)}}
 function removePhotos(list){const paths=(list||[]).map(p=>p&&p.path).filter(Boolean);if(paths.length&&sb&&user)sb.storage.from('photos').remove(paths).catch(()=>{})}
 const newId=()=>uid4();
 function addShot(v,sc){if(!cur())return;const id=newId();const s={...blank(v),id};if(v)s.liv=guessLiv(v);if(sc)s.scene=sc;
