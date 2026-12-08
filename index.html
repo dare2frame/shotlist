@@ -128,6 +128,9 @@ details.scn:not([open]){padding-bottom:4px}
 .grip:active{cursor:grabbing}
 .card.dragging{box-shadow:0 18px 44px rgba(0,0,0,.28);transform:rotate(1deg) scale(1.02);opacity:.96}
 .ph{border:2px dashed var(--acc);border-radius:18px;min-height:60px}
+.sgrip{margin-left:auto;width:40px;height:40px}
+details.scn.dragging{box-shadow:0 18px 44px rgba(0,0,0,.28);transform:rotate(-.6deg) scale(1.01)}
+.foldbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:4px 0 14px}.foldbar span{font-size:14px;color:var(--mute)}
 body.drag-on{user-select:none;-webkit-user-select:none}
 .grid .mini{grid-template-columns:minmax(0,1fr);border-left:0;border-top:5px solid var(--c);padding:0 0 10px;align-items:stretch;align-content:start}
 .grid .mini.done{border-top-color:var(--ok)}
@@ -431,10 +434,14 @@ else if(ui.grp==='video'){const V=new Map();for(const s of xs){const v=s.video||
 html=[...V.entries()].sort((x,y)=>(vDone(x[0])-vDone(y[0]))||x[0].localeCompare(y[0],'fr')).map(([v,m])=>{const rv=v===NOVID?'':v;const n=[...m.values()].reduce((t,q)=>t+q.length,0);
 return`<section class="grp">${ui.vid!=='all'?'':`<h2 class="vid">${esc(v)} <span>${plural(m.size,'scène')} · ${plural(n,'plan')}</span><span class="sp"></span>${rv?vToggle(rv):''}</h2>`}${scenesOf(m).map(([sc,q,i])=>{const key=rv+'\u0001'+sc,d=q.filter(s=>s.done).length;
 if(ui.view==='scenes')return`<div class="scn"><h3>${sTitle(sc,i)} <span>${plural(q.length,'plan')} · ${d}/${q.length} faits</span></h3>${strip(q)}</div>`;
-return`<details class="scn" data-sc="${esc(key)}"${ui.closed.includes(key)?'':' open'}><summary><h3>${sTitle(sc,i)} <span>${plural(q.length,'plan')} · ${d}/${q.length} faits</span></h3></summary>${cards(q)}<button class="ghost addin" data-v="${esc(rv)}" data-s="${esc(sc===NOSC?'':sc)}">+ Plan dans cette scène</button></details>`}).join('')}</section>`}).join('')}
+const closed=ui.closed.includes(key),sg=closed&&ui.view==='resume'&&!ui.hide&&sc!==NOSC?`<button type="button" class="grip sgrip" data-sgrip="1" aria-label="Glisser pour déplacer la scène" title="Glisser pour déplacer la scène"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg></button>`:'';
+return`<details class="scn" data-sc="${esc(key)}"${closed?'':' open'}><summary><h3>${sTitle(sc,i)} <span>${plural(q.length,'plan')} · ${d}/${q.length} faits</span>${sg}</h3></summary>${cards(q)}<button class="ghost addin" data-v="${esc(rv)}" data-s="${esc(sc===NOSC?'':sc)}">+ Plan dans cette scène</button></details>`}).join('')}</section>`}).join('')}
 else{const g=new Map();for(const s of xs){const k=ui.grp==='lieu'?(s.lieu||'Lieu non défini'):ui.grp==='creneau'?slotName(s.creneau):'Tous les plans';if(!g.has(k))g.set(k,{r:ui.grp==='creneau'?rank(s.creneau):0,items:[]});g.get(k).items.push(s)}
 html=[...g.entries()].sort((x,y)=>ui.grp==='creneau'?x[1].r-y[1].r:x[0].localeCompare(y[0],'fr')).map(([k,v])=>`<div class="scn"><h3>${esc(k)} <span>${plural(v.items.length,'plan')}</span></h3>${ui.view==='scenes'?strip(v.items):cards(v.items)}</div>`).join('')}
-$('#list').innerHTML=vbar+html;pendingRender=false;if(needSign.size)setTimeout(signBatch,0);
+const keys=[...html.matchAll(/data-sc="([^"]*)"/g)].map(m=>m[1].replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>'));
+const allClosed=keys.length&&keys.every(k=>ui.closed.includes(k));
+const fold=ui.grp==='video'&&ui.view!=='scenes'&&keys.length>1?`<div class="foldbar"><button type="button" class="ghost" data-foldall="${allClosed?'open':'close'}">${allClosed?'Déplier toutes les scènes':'Replier toutes les scènes'}</button>${allClosed&&ui.view==='resume'&&!ui.hide?'<span>Glisse une scène par sa poignée pour changer l’ordre</span>':''}</div>`:'';
+$('#list').innerHTML=vbar+fold+html;pendingRender=false;if(needSign.size)setTimeout(signBatch,0);
 if(fid&&ff){const el=document.querySelector(`.card[data-id="${CSS.escape(fid)}"] [data-f="${ff}"]`);if(el)el.focus({preventScroll:true})}}
 const typing=()=>{const a=document.activeElement;return a&&a.closest('#list')&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox'};
 const soon=()=>{if(typing())pendingRender=true;else render()};
@@ -490,13 +497,14 @@ if(['lieu','creneau','n','video','scene'].includes(t.dataset.f))pendingRender=tr
 L.addEventListener('focusin',e=>{const t=e.target;if(t.dataset?.f==='video'){const c=t.closest('.card');if(c&&c.dataset.prev===undefined)c.dataset.prev=t.value.trim()}});
 L.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!typing())render()},0));
 let drag=null;
-L.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-grip]');if(!g||drag)return;const card=g.closest('.card');if(!card)return;e.preventDefault();
+L.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-grip],[data-sgrip]');if(!g||drag)return;const kind=g.dataset.sgrip?'scene':'card';const card=kind==='scene'?g.closest('details.scn'):g.closest('.card');if(!card)return;e.preventDefault();
 const r=card.getBoundingClientRect(),ph=document.createElement('div');ph.className='ph';ph.style.height=r.height+'px';card.after(ph);
-drag={card,ph,orig:card.getAttribute('style')||'',dx:e.clientX-r.left,dy:e.clientY-r.top,x:e.clientX,y:e.clientY,sec:card.closest('section.grp')};
+drag={kind,card,ph,orig:card.getAttribute('style')||'',dx:e.clientX-r.left,dy:e.clientY-r.top,x:e.clientX,y:e.clientY,sec:card.closest('section.grp')};
 card.style.cssText=drag.orig+';position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;z-index:30;pointer-events:none';card.classList.add('dragging');document.body.classList.add('drag-on');
 try{g.setPointerCapture(e.pointerId)}catch(err){}requestAnimationFrame(dragLoop)});
 function dragMove(){const d=drag;if(!d)return;d.card.style.left=(d.x-d.dx)+'px';d.card.style.top=(d.y-d.dy)+'px';
 const el=document.elementFromPoint(d.x,d.y);if(!el||el.closest('section.grp')!==d.sec)return;
+if(d.kind==='scene'){const t=el.closest('details.scn');if(t&&t!==d.card){const rr=t.getBoundingClientRect();d.y<rr.top+rr.height/2?t.before(d.ph):t.after(d.ph)}return}
 const t=el.closest('.card');if(t&&t!==d.card&&t.parentElement&&t.parentElement.classList.contains('cards')){const rr=t.getBoundingClientRect(),grid=t.parentElement.classList.contains('grid');(grid?d.x<rr.left+rr.width/2:d.y<rr.top+rr.height/2)?t.before(d.ph):t.after(d.ph);return}
 const box=el.closest('details.scn');if(box&&box.open){const c=box.querySelector('.cards');if(c&&!c.contains(d.ph))c.appendChild(d.ph)}}
 function dragLoop(){if(!drag)return;const m=90,bottom=innerHeight-m-(innerWidth<=700?80:0);if(drag.y<m)scrollBy(0,-14);else if(drag.y>bottom)scrollBy(0,14);dragMove();requestAnimationFrame(dragLoop)}
@@ -508,7 +516,7 @@ box.querySelectorAll('.cards > .card').forEach(c=>{const s=shots.get(c.dataset.i
 render();if(moved)st('Ordre des plans enregistré')}
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
 L.addEventListener('toggle',e=>{const k=e.target.dataset?.sc;if(k===undefined)return;ui.closed=ui.closed.filter(x=>x!==k);if(!e.target.open)ui.closed.push(k);keep()},true);
-L.addEventListener('click',e=>{const fr=e.target.closest('[data-goto]');if(fr){const id=fr.dataset.goto,s=shots.get(id);if(!s)return;ui.view='resume';openCards.clear();openCards.add(id);const k=(s.video||'')+'\u0001'+(s.scene||NOSC);ui.closed=ui.closed.filter(x=>x!==k);keep();render();const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(el)el.scrollIntoView({block:'start'});return}
+L.addEventListener('click',e=>{if(e.target.closest('[data-sgrip]')){e.preventDefault();return}const fa=e.target.closest('[data-foldall]');if(fa){const ks=[...L.querySelectorAll('details.scn')].map(x=>x.dataset.sc);ui.closed=fa.dataset.foldall==='close'?[...new Set([...ui.closed,...ks])]:ui.closed.filter(k=>!ks.includes(k));keep();render();return}const fr=e.target.closest('[data-goto]');if(fr){const id=fr.dataset.goto,s=shots.get(id);if(!s)return;ui.view='resume';openCards.clear();openCards.add(id);const k=(s.video||'')+'\u0001'+(s.scene||NOSC);ui.closed=ui.closed.filter(x=>x!==k);keep();render();const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(el)el.scrollIntoView({block:'start'});return}
 const ab=e.target.closest('.addin');if(ab){addShot(ab.dataset.v,ab.dataset.s);return}
 const c=e.target.closest('.card');if(!c)return;const s=shots.get(c.dataset.id);if(!s)return;const b=e.target.closest('button');if(!b)return;
 if(b.dataset.ctx){ctxOpen.add(s.id);render();const i=document.querySelector(`.card[data-id="${CSS.escape(s.id)}"] [data-f="video"]`);if(i)i.focus();return}
