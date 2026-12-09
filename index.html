@@ -128,6 +128,10 @@ details.scn:not([open]){padding-bottom:4px}
 .grip:active{cursor:grabbing}
 .card.dragging{box-shadow:0 18px 44px rgba(0,0,0,.28);transform:rotate(1deg) scale(1.02);opacity:.96}
 .ph{border:2px dashed var(--acc);border-radius:18px;min-height:60px}
+.trash{background:var(--card);border-radius:20px;padding:6px 16px 14px;margin:14px 0 20px;box-shadow:0 0 0 2px var(--acc)}
+.trash-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.trash-h h2{margin:10px 0}
+.trash p{color:var(--mute);margin:0 0 10px}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.trow span{font-size:14px;color:var(--mute)}
 .sgrip{margin-left:auto;width:40px;height:40px}
 details.scn.dragging{box-shadow:0 18px 44px rgba(0,0,0,.28);transform:rotate(-.6deg) scale(1.01)}
 .foldbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:4px 0 14px}.foldbar span{font-size:14px;color:var(--mute)}
@@ -278,6 +282,7 @@ details.ck{border:0;border-radius:18px;background:var(--card);box-shadow:0 1px 2
         <button class="mi" type="button" data-pnew="1">Nouveau dossier</button>
         <button class="mi" type="button" data-pren="1">Renommer le dossier</button>
         <button class="mi" type="button" id="ckBtn">Check-list préproduction</button>
+        <button class="mi" type="button" id="trashBtn">Corbeille (plans supprimés)</button>
         <p class="mlab">Affichage</p>
         <label class="mrow">Grouper par <select id="grp" aria-label="Grouper par"><option value="video">Vidéo et scène</option><option value="lieu">Lieu</option><option value="creneau">Créneau (plan de travail)</option><option value="n">Numéro</option></select></label>
         <label class="mrow"><span>Masquer les plans faits</span><input type="checkbox" id="hide" class="mchk"></label>
@@ -352,9 +357,9 @@ const normLiv=s=>{const f=String(s.format||'');if(s.liv==='photo'&&/portrait/.te
 const guessLiv=v=>{const c={};for(const s of projShots())if(s.video===v)c[s.liv]=(c[s.liv]||0)+1;const best=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(best)return best[0];const t=String(v).toLowerCase();return/reel|story|tiktok/.test(t)?'reel':/photo/.test(t)?'photo':'film'};
 const rank=v=>{const s=String(v||'').toLowerCase();if(!s)return 99;const i=SLOTS.findIndex(([k])=>s.includes(k));if(i>=0)return i;const m=s.match(/(\d{1,2})\s*[h:]/);if(m){const h=+m[1];return h<8?0:h<11?1:h<14?2:h<18?3:h<20?4:h<21?5:h<22?6:7}return 98};
 const slotName=v=>{const r=rank(v);return r<SLOTS.length?SLOTS[r][1]:r===99?'Créneau non défini':'Autre créneau'};
-const signed=new Map(Object.entries(lsGet('sl-signed')||{})),needSign=new Set();let signing=false;
-const imgSrc=p=>{if(!p)return'';if(typeof p.data==='string'&&p.data.startsWith('data:image/'))return p.data;if(p.path){const c=signed.get(p.path);if(c&&c.exp>Date.now())return c.u;needSign.add(p.path)}return''};
-async function signBatch(){if(signing||!needSign.size||!sb||!user||!navigator.onLine)return;signing=true;const paths=[...needSign];needSign.clear();try{const {data,error}=await sb.storage.from('photos').createSignedUrls(paths,604800);if(!error&&data){let n=0;for(const d of data){if(d.signedUrl){signed.set(d.path,{u:d.signedUrl,exp:Date.now()+6*86400000});n++}}lsSet('sl-signed',Object.fromEntries(signed));if(n)setTimeout(render,0)}}finally{signing=false}}
+const preview=new Map();const signed=new Map(Object.entries(lsGet('sl-signed')||{})),needSign=new Set();let signing=false;
+const imgSrc=p=>{if(!p)return'';if(typeof p.data==='string'&&p.data.startsWith('data:image/'))return p.data;if(p.path){if(preview.has(p.path))return preview.get(p.path);const c=signed.get(p.path);if(c&&c.exp>Date.now())return c.u;needSign.add(p.path)}return''};
+async function signBatch(){if(signing||!needSign.size||!sb||!user||!navigator.onLine)return;signing=true;const paths=[...needSign];needSign.clear();try{const {data,error}=await sb.storage.from('photos').createSignedUrls(paths,604800);if(!error&&data){let n=0;for(const d of data){if(d.signedUrl){signed.set(d.path,{u:d.signedUrl,exp:Date.now()+6*86400000});n++}}lsSet('sl-signed',Object.fromEntries(signed));if(n)setTimeout(render,0)}else if(error){paths.forEach(x=>needSign.add(x))}}catch(e){paths.forEach(x=>needSign.add(x))}finally{signing=false;if(needSign.size)setTimeout(signBatch,1500)}}
 const firstPhoto=s=>(s.photos||[]).map((p,i)=>[imgSrc(p),i]).find(([x])=>x);
 const nextN=v=>Math.max(0,...projShots().filter(s=>(s.video||'')===(v||'')).map(s=>+s.n||0))+1;
 const blank=v=>({n:nextN(v),projet:ui.proj,video:v||'',scene:'',liv:'film',lieu:'',valeur:'',angle:'',mvt:'',creneau:'',meteo:'Indifférent',optique:'',action:'',notes:'',prio:'Important',done:false,photos:[],sugg:false});
@@ -401,7 +406,7 @@ const mn=a=>Math.min(...a.map(s=>+s.n||0));
 const scenesOf=m=>{const e=[...m.entries()];return[...e.filter(([k])=>k!==NOSC).sort((a,b)=>mn(a[1])-mn(b[1])).map(([k,a],i)=>[k,a,i+1]),...e.filter(([k])=>k===NOSC).map(([k,a])=>[k,a,0])]};
 const sTitle=(sc,i)=>i?`<span class="sn">Scène ${i}</span> ${esc(sc)}`:esc(sc);
 
-let pendingRender=false,newVid=false,delArm=null,delT=0,pmode=null,loaded=false,undo=null;const ctxOpen=new Set();
+let trashOpen=false,pendingRender=false,newVid=false,delArm=null,delT=0,pmode=null,loaded=false,undo=null;const ctxOpen=new Set();
 function fixProj(){if(!loaded)return;if([...shots.values()].some(s=>!s.projet)&&!projets.has(LEGACY))projets.set(LEGACY,{id:LEGACY,name:'Villa Agati',created:1,ck:{},videos:{},virtual:true});
 if(!projets.has(ui.proj)){const l=[...projets.values()].sort((a,b)=>(a.created||0)-(b.created||0));const nid=l[0]?.id||'';if(nid!==ui.proj){ui.proj=nid;ui.vid='all';keep()}}}
 function renderPbar(){const pb=$('#pbar');if(pmode&&pb.contains(document.activeElement))return;const p=cur();
@@ -441,52 +446,93 @@ html=[...g.entries()].sort((x,y)=>ui.grp==='creneau'?x[1].r-y[1].r:x[0].localeCo
 const keys=[...html.matchAll(/data-sc="([^"]*)"/g)].map(m=>m[1].replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>'));
 const allClosed=keys.length&&keys.every(k=>ui.closed.includes(k));
 const fold=ui.grp==='video'&&ui.view!=='scenes'&&keys.length>1?`<div class="foldbar"><button type="button" class="ghost" data-foldall="${allClosed?'open':'close'}">${allClosed?'Déplier toutes les scènes':'Replier toutes les scènes'}</button>${allClosed&&ui.view==='resume'&&!ui.hide?'<span>Glisse une scène par sa poignée pour changer l’ordre</span>':''}</div>`:'';
-$('#list').innerHTML=vbar+fold+html;pendingRender=false;if(needSign.size)setTimeout(signBatch,0);
+const tr=trashOpen?[...trash.values()].filter(t=>pid(t)===ui.proj).sort((x,y)=>(y.deleted_at||0)-(x.deleted_at||0)):[];
+const trashHtml=trashOpen?`<div class="trash"><div class="trash-h"><h2>Corbeille</h2><button type="button" class="ghost" data-trashclose="1">Fermer</button></div><p>Les plans supprimés de ce dossier restent ici. Rien n’est effacé définitivement depuis l’appli.</p>${tr.length?tr.map(t=>`<div class="trow"><div><b>Plan ${esc(t.n)}</b> · ${esc(t.video||'Sans vidéo')} › ${esc(t.scene||'Sans scène')}<br><span>${esc((t.action||'Sans action').slice(0,90))} · supprimé le ${new Date(t.deleted_at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div><button type="button" class="btn" data-restore="${esc(t.id)}">Restaurer</button></div>`).join(''):'<p>La corbeille est vide.</p>'}</div>`:'';
+$('#list').innerHTML=trashHtml+vbar+fold+html;pendingRender=false;if(needSign.size)setTimeout(signBatch,0);
 if(fid&&ff){const el=document.querySelector(`.card[data-id="${CSS.escape(fid)}"] [data-f="${ff}"]`);if(el)el.focus({preventScroll:true})}}
 const typing=()=>{const a=document.activeElement;return a&&a.closest('#list')&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox'};
 const soon=()=>{if(typing())pendingRender=true;else render()};
 
 const edits={};
-const dirty=new Set(lsGet('sl-dirty')||[]),busyIds=new Set();
-const saveCache=()=>{if(!user)return;lsSet('sl-cache',{uid:user.id,shots:[...shots.values()],projets:[...projets.values()]});lsSet('sl-dirty',[...dirty])};
-let flushT=0,flushing=false;
-function mark(k,now){dirty.add(k);edits[k]=Date.now();saveCache();clearTimeout(flushT);flushT=setTimeout(flush,now?0:700)}
+// ---------- Moteur d'enregistrement fiable ----------
+// Principe : on n'écrase jamais une ligne entière. On compare la version locale à la dernière version
+// connue du serveur (base), on n'envoie que les champs réellement modifiés, fusionnés sur la version
+// actuelle du serveur, avec une écriture conditionnelle (si quelqu'un a écrit entre-temps, on recommence).
+// Les photos sont fusionnées par ajout / retrait, jamais remplacées en bloc. Rien n'est supprimé
+// définitivement depuis l'appli : un plan supprimé part dans la corbeille (deleted_at).
+const J=JSON.stringify,clone=o=>o===undefined?undefined:JSON.parse(J(o));
+const photoKey=p=>p?(p.path||('pending:'+p.pending)):'';
+const shotData=s=>{const d=clone(s)||{};delete d.id;delete d.projet;return d};
+const cacheIn=lsGet('sl-cache')||{};
+const dirty=new Set(lsGet('sl-dirty')||[]),busyIds=new Set(),ver={};
+const base=new Map(),baseP=new Map(),trash=new Map();
+const saveCache=()=>{if(!user)return;lsSet('sl-cache',{v:2,uid:user.id,shots:[...shots.values()],projets:[...projets.values()],base:[...base],baseP:[...baseP],trash:[...trash.values()]});lsSet('sl-dirty',[...dirty])};
+let flushT=0,flushing=false,flushAgain=false;
+function mark(k,now){ver[k]=(ver[k]||0)+1;dirty.add(k);saveCache();clearTimeout(flushT);flushT=setTimeout(flush,now?0:700)}
 function save(id,now){mark('s:'+id,now)}
-function savePrj(id){const p=projets.get(id);if(p)p.virtual=false;mark('p:'+id,1)}
-const shotRow=s=>{const d=JSON.parse(JSON.stringify(s));delete d.id;delete d.projet;return{id:s.id,projet:pid(s),data:d}};
-const prjRow=p=>({id:p.id,name:p.name,created:p.created||Date.now(),ck:p.ck||{},videos:p.videos||{}});
-const fromShot=r=>normLiv({...(r.data||{}),id:r.id,projet:r.projet});
-const fromPrj=r=>({id:r.id,name:r.name,created:r.created,ck:r.ck||{},videos:r.videos||{}});
-async function flush(){if(flushing||!sb||!user||!dirty.size)return;if(!navigator.onLine){st('Hors connexion : modifications en attente');return}
-flushing=true;st('Enregistrement…');
-try{const keys=[...dirty].sort((a,b)=>(a[0]==='p'?0:1)-(b[0]==='p'?0:1));
-for(const k of keys){const id=k.slice(2);let r;
-if(k[0]==='p'){const p=projets.get(id);r=p?await sb.from('projets').upsert(prjRow(p)):await sb.from('projets').delete().eq('id',id)}
-else{const s=shots.get(id);if(s){const p=projets.get(pid(s));if(p&&p.virtual){const q=await sb.from('projets').upsert(prjRow(p));if(q.error)throw q.error;p.virtual=false}await uploadPending(s);r=await sb.from('shots').upsert(shotRow(shots.get(id)||s))}else r=await sb.from('shots').delete().eq('id',id)}
-if(r.error)throw r.error;dirty.delete(k);edits[k]=Date.now()}
-saveCache();st(dirty.size?'Modifications en attente…':'Enregistré')}
-catch(e){st('Échec de l\'enregistrement, nouvel essai dans 15 s');setTimeout(flush,15000)}
-finally{flushing=false;if(dirty.size&&!flushT)flushT=setTimeout(flush,700)}}
+function savePrj(id){mark('p:'+id,1)}
+const fromShot=r=>normLiv({...clone(r.data||{}),id:r.id,projet:r.projet});
+const fromPrj=r=>({id:r.id,name:r.name,created:r.created,ck:clone(r.ck)||{},videos:clone(r.videos)||{}});
+function diffShot(s,b){const d=shotData(s),bd=(b&&b.data)||{},fields=[];
+for(const k of new Set([...Object.keys(d),...Object.keys(bd)])){if(k!=='photos'&&J(d[k])!==J(bd[k]))fields.push(k)}
+const lp=d.photos||[],bp=bd.photos||[],lk=new Set(lp.map(photoKey)),bk=new Set(bp.map(photoKey));
+return{fields,adds:lp.filter(p=>!bk.has(photoKey(p))),removes:new Set([...bk].filter(k=>!lk.has(k))),moved:!!b&&b.projet!==pid(s)}}
+function applyDiff(srv,s,df){const out=clone(srv||{})||{},d=shotData(s);for(const f of df.fields){if(d[f]===undefined)delete out[f];else out[f]=clone(d[f])}
+const ph=(out.photos||[]).filter(p=>!df.removes.has(photoKey(p))),have=new Set(ph.map(photoKey));for(const p of df.adds)if(!have.has(photoKey(p))){ph.push(clone(p));have.add(photoKey(p))}
+out.photos=ph;return out}
+function diffPrj(p,b){const o={name:!b||p.name!==b.name,ck:{},videos:{}};for(const f of ['ck','videos']){const l=p[f]||{},r=(b&&b[f])||{};for(const k of new Set([...Object.keys(l),...Object.keys(r)]))if(J(l[k])!==J(r[k]))o[f][k]=k in l?clone(l[k]):null}return o}
+function applyPrj(srv,p,df){const o={name:srv?srv.name:p.name,created:srv?srv.created:(p.created||Date.now()),ck:clone(srv&&srv.ck)||{},videos:clone(srv&&srv.videos)||{}};if(df.name)o.name=p.name;
+for(const f of ['ck','videos'])for(const [k,v] of Object.entries(df[f])){if(v===null)delete o[f][k];else o[f][k]=v}return o}
+const inUndo=id=>!!(undo&&undo.shots.some(x=>x.id===id));
+function rebaseShot(id,row){const k='s:'+id,s=shots.get(id),b=base.get(id),del=!!(row&&row.data&&row.data.deleted_at);
+if(row){base.set(id,{projet:row.projet,data:clone(row.data||{})});if(del)trash.set(id,fromShot(row));else trash.delete(id)}else{base.delete(id);trash.delete(id)}
+if(dirty.has(k)){if(!s||!row)return;const df=diffShot(s,b);shots.set(id,normLiv({...applyDiff(row.data,s,df),id,projet:df.moved?pid(s):row.projet}));return}
+if(inUndo(id))return;if(!row||del)shots.delete(id);else shots.set(id,fromShot(row))}
+function rebasePrj(id,row){const k='p:'+id,p=projets.get(id),b=baseP.get(id);if(row)baseP.set(id,fromPrj(row));else baseP.delete(id);
+if(dirty.has(k)){if(!p||!row)return;projets.set(id,{id,...applyPrj(row,p,diffPrj(p,b))});return}
+if(row)projets.set(id,fromPrj(row));else projets.delete(id)}
+async function fetchIn(table,ids){const out=[];for(let i=0;i<ids.length;i+=100){const {data,error}=await sb.from(table).select('*').in('id',ids.slice(i,i+100));if(error)throw error;out.push(...data)}return new Map(out.map(r=>[r.id,r]))}
+async function flush(){if(!sb||!user||!dirty.size)return;if(flushing){flushAgain=true;return}if(!navigator.onLine){st('Hors connexion : modifications en attente');return}
+flushing=true;clearTimeout(flushT);flushT=0;st('Enregistrement…');let conflict=false,err=null;
+try{const keys=[...dirty],pk=keys.filter(k=>k[0]==='p').map(k=>k.slice(2)),sk=keys.filter(k=>k[0]==='s').map(k=>k.slice(2));
+if(pk.length){const srv=await fetchIn('projets',pk);
+for(const id of pk){const k='p:'+id,v=ver[k],p=projets.get(id),row=srv.get(id);try{
+if(!p){baseP.delete(id);if(ver[k]===v)dirty.delete(k);continue}
+const m=applyPrj(row,p,diffPrj(p,baseP.get(id)));
+const r=row?await sb.from('projets').update({name:m.name,ck:m.ck,videos:m.videos}).eq('id',id).eq('updated_at',row.updated_at).select('*'):await sb.from('projets').insert({id,name:m.name,created:m.created,ck:m.ck,videos:m.videos}).select('*');
+if(r.error)throw r.error;if(!r.data||!r.data.length){conflict=true;continue}
+if(ver[k]===v){baseP.set(id,fromPrj(r.data[0]));projets.set(id,fromPrj(r.data[0]));dirty.delete(k)}else rebasePrj(id,r.data[0])}catch(e){err=e}}}
+if(sk.length){const srv=await fetchIn('shots',sk);
+for(const id of sk){const k='s:'+id,v=ver[k],row=srv.get(id);try{
+let s=shots.get(id);
+if(!s){if(row&&!(row.data&&row.data.deleted_at)){const data={...clone(row.data),deleted_at:Date.now()};const r=await sb.from('shots').update({data}).eq('id',id).eq('updated_at',row.updated_at).select('*');if(r.error)throw r.error;if(!r.data||!r.data.length){conflict=true;continue}base.set(id,{projet:r.data[0].projet,data:clone(r.data[0].data)});trash.set(id,fromShot(r.data[0]))}
+if(ver[k]===v&&!shots.has(id))dirty.delete(k);continue}
+if((s.photos||[]).some(p=>p&&p.pending)){await uploadPending(s);s=shots.get(id);if(!s)continue}
+const df=diffShot(s,base.get(id));
+if(row&&!df.fields.length&&!df.adds.length&&!df.removes.size&&!df.moved){base.set(id,{projet:row.projet,data:clone(row.data)});if(ver[k]===v)dirty.delete(k);continue}
+const data=applyDiff(row?row.data:{},s,df);
+const r=row?await sb.from('shots').update(df.moved||row.projet!==pid(s)?{data,projet:pid(s)}:{data}).eq('id',id).eq('updated_at',row.updated_at).select('*'):await sb.from('shots').insert({id,projet:pid(s),data}).select('*');
+if(r.error)throw r.error;if(!r.data||!r.data.length){conflict=true;continue}
+const nr=r.data[0];if(ver[k]===v){base.set(id,{projet:nr.projet,data:clone(nr.data)});trash.delete(id);shots.set(id,fromShot(nr));dirty.delete(k)}else rebaseShot(id,nr)}catch(e){err=e}}}
+}catch(e){err=e}
+finally{flushing=false;saveCache();soon()}
+if(err){st('Échec de l\'enregistrement, nouvel essai dans 15 s');clearTimeout(flushT);flushT=setTimeout(flush,15000);return}
+if(conflict||flushAgain||dirty.size){flushAgain=false;clearTimeout(flushT);flushT=setTimeout(flush,conflict?300:700);if(dirty.size){st('Modifications en attente…');return}}
+st('Enregistré')}
 addEventListener('online',()=>{flush();loadAll()});setInterval(()=>{if(dirty.size)flush()},15000);
 async function loadAll(){if(!sb||!user)return;if(!navigator.onLine){st('Hors connexion : modifications en attente');return}
-const [a,b]=await Promise.all([sb.from('projets').select('*'),sb.from('shots').select('*').limit(5000)]);
+const [a,b]=await Promise.all([sb.from('projets').select('*'),sb.from('shots').select('*').limit(10000)]);
 if(a.error||b.error){st('Données injoignables pour l\'instant, ce qui s\'affiche peut être ancien');return}
-const keepP=new Map([...projets].filter(([id])=>dirty.has('p:'+id))),keepS=new Map([...shots].filter(([id])=>dirty.has('s:'+id)||busyIds.has(id)));
-projets.clear();for(const r of a.data)projets.set(r.id,fromPrj(r));for(const [id,p] of keepP)projets.set(id,p);
-shots.clear();for(const r of b.data)shots.set(r.id,fromShot(r));for(const [id,s] of keepS)shots.set(id,s);
-for(const k of dirty){const id=k.slice(2);if(k[0]==='p'&&!keepP.has(id))projets.delete(id);if(k[0]==='s'&&!keepS.has(id))shots.delete(id)}
-if(undo)for(const s of undo.shots)shots.delete(s.id);
-loaded=true;saveCache();render();st('À jour');flush()}
-function applyRow(kind,pl){const row=pl.new&&pl.new.id?pl.new:null;const id=(row||pl.old||{}).id;if(!id)return;const k=kind+':'+id;
-if(dirty.has(k)||busyIds.has(id)||(edits[k]&&Date.now()-edits[k]<4000))return;
-if(pl.eventType==='DELETE'){if(kind==='s')shots.delete(id);else projets.delete(id)}else if(kind==='s')shots.set(id,fromShot(row));else projets.set(id,fromPrj(row));
-saveCache();soon()}
+const sp=new Set(a.data.map(r=>r.id));for(const r of a.data)rebasePrj(r.id,r);for(const id of new Set([...projets.keys(),...baseP.keys()]))if(!sp.has(id))rebasePrj(id,null);
+const ss=new Set(b.data.map(r=>r.id));for(const r of b.data)rebaseShot(r.id,r);for(const id of new Set([...shots.keys(),...base.keys()]))if(!ss.has(id))rebaseShot(id,null);
+loaded=true;saveCache();render();st(dirty.size?'Modifications en attente…':'À jour');flush()}
+function applyRow(kind,pl){const row=pl.new&&pl.new.id?pl.new:null;const id=(row||pl.old||{}).id;if(!id)return;
+if(kind==='s')rebaseShot(id,pl.eventType==='DELETE'?null:row);else rebasePrj(id,pl.eventType==='DELETE'?null:row);saveCache();soon()}
 let channel=null;
 function subscribe(){if(channel||!sb)return;channel=sb.channel('shotlist-'+user.id)
 .on('postgres_changes',{event:'*',schema:'public',table:'shots'},pl=>applyRow('s',pl))
 .on('postgres_changes',{event:'*',schema:'public',table:'projets'},pl=>applyRow('p',pl)).subscribe()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user)loadAll()});
-
 const L=$('#list');
 L.addEventListener('input',e=>{const t=e.target,f=t.dataset.f,c=t.closest('.card');if(!f||!c)return;const s=shots.get(c.dataset.id);if(!s)return;
 if(t.type==='checkbox')s[f]=t.checked;else if(f==='n')s[f]=t.value===''?'':+t.value;else s[f]=t.value;s.sugg=false;save(s.id);
@@ -516,7 +562,7 @@ box.querySelectorAll('.cards > .card').forEach(c=>{const s=shots.get(c.dataset.i
 render();if(moved)st('Ordre des plans enregistré')}
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
 L.addEventListener('toggle',e=>{const k=e.target.dataset?.sc;if(k===undefined)return;ui.closed=ui.closed.filter(x=>x!==k);if(!e.target.open)ui.closed.push(k);keep()},true);
-L.addEventListener('click',e=>{if(e.target.closest('[data-sgrip]')){e.preventDefault();return}const fa=e.target.closest('[data-foldall]');if(fa){const ks=[...L.querySelectorAll('details.scn')].map(x=>x.dataset.sc);ui.closed=fa.dataset.foldall==='close'?[...new Set([...ui.closed,...ks])]:ui.closed.filter(k=>!ks.includes(k));keep();render();return}const fr=e.target.closest('[data-goto]');if(fr){const id=fr.dataset.goto,s=shots.get(id);if(!s)return;ui.view='resume';openCards.clear();openCards.add(id);const k=(s.video||'')+'\u0001'+(s.scene||NOSC);ui.closed=ui.closed.filter(x=>x!==k);keep();render();const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(el)el.scrollIntoView({block:'start'});return}
+L.addEventListener('click',e=>{if(e.target.closest('[data-sgrip]')){e.preventDefault();return}if(e.target.closest('[data-trashclose]')){trashOpen=false;render();return}const rs=e.target.closest('[data-restore]');if(rs){const t=trash.get(rs.dataset.restore);if(t){const s=clone(t);delete s.deleted_at;trash.delete(t.id);shots.set(t.id,normLiv(s));save(t.id,1);render();st('Plan '+t.n+' restauré')}return}const fa=e.target.closest('[data-foldall]');if(fa){const ks=[...L.querySelectorAll('details.scn')].map(x=>x.dataset.sc);ui.closed=fa.dataset.foldall==='close'?[...new Set([...ui.closed,...ks])]:ui.closed.filter(k=>!ks.includes(k));keep();render();return}const fr=e.target.closest('[data-goto]');if(fr){const id=fr.dataset.goto,s=shots.get(id);if(!s)return;ui.view='resume';openCards.clear();openCards.add(id);const k=(s.video||'')+'\u0001'+(s.scene||NOSC);ui.closed=ui.closed.filter(x=>x!==k);keep();render();const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(el)el.scrollIntoView({block:'start'});return}
 const ab=e.target.closest('.addin');if(ab){addShot(ab.dataset.v,ab.dataset.s);return}
 const c=e.target.closest('.card');if(!c)return;const s=shots.get(c.dataset.id);if(!s)return;const b=e.target.closest('button');if(!b)return;
 if(b.dataset.ctx){ctxOpen.add(s.id);render();const i=document.querySelector(`.card[data-id="${CSS.escape(s.id)}"] [data-f="video"]`);if(i)i.focus();return}
@@ -543,12 +589,12 @@ const idbDo=async(mode,fn)=>{const d=await idb();return new Promise((res,rej)=>{
 const uid4=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 async function putPhoto(blob,s){const path=user.id+'/'+s.id+'/'+uid4()+'.jpg';const {error}=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;return path}
 async function uploadPhoto(file,s){const {b}=await shrink(file,1600,.82);
-if(sb&&user&&navigator.onLine){try{return{path:await putPhoto(b,s)}}catch(e){}}
+if(sb&&user&&navigator.onLine){try{const path=await putPhoto(b,s);preview.set(path,URL.createObjectURL(b));return{path}}catch(e){}}
 const key=uid4();await idbDo('readwrite',o=>o.put(b,key));const {cv}=await shrink(file,480,.7);st('Photo gardée sur cet appareil, envoi au retour du réseau');return{pending:key,data:cv.toDataURL('image/jpeg',.7)}}
 async function uploadPending(s){if(!(s.photos||[]).some(p=>p&&p.pending))return;busyIds.add(s.id);try{const done={};
-for(const p of s.photos){if(p&&p.pending){const blob=await idbDo('readonly',o=>o.get(p.pending));if(blob){done[p.pending]={path:await putPhoto(blob,s)};await idbDo('readwrite',o=>o.delete(p.pending))}else done[p.pending]=null}}
+for(const p of s.photos){if(p&&p.pending){const blob=await idbDo('readonly',o=>o.get(p.pending));if(blob){const path=await putPhoto(blob,s);preview.set(path,URL.createObjectURL(blob));done[p.pending]={path};await idbDo('readwrite',o=>o.delete(p.pending))}else done[p.pending]=null}}
 const fix=o=>{if(o)o.photos=(o.photos||[]).map(p=>p&&p.pending&&p.pending in done?done[p.pending]:p).filter(Boolean)};fix(s);const cur=shots.get(s.id);if(cur&&cur!==s)fix(cur);saveCache()}finally{busyIds.delete(s.id)}}
-function removePhotos(list){const paths=(list||[]).map(p=>p&&p.path).filter(Boolean);if(paths.length&&sb&&user)sb.storage.from('photos').remove(paths).catch(()=>{})}
+function removePhotos(){/* volontairement vide : une photo peut être partagée par des plans dupliqués, le ménage se fait par script */}
 const newId=()=>uid4();
 function addShot(v,sc){if(!cur())return;const id=newId();const s={...blank(v),id};if(v)s.liv=guessLiv(v);if(sc)s.scene=sc;
 const last=a=>a.sort((x,y)=>(+y.n||0)-(+x.n||0))[0];const inV=projShots().filter(x=>(x.video||'')===(v||''));
@@ -586,7 +632,7 @@ const val=(s,k)=>k==='liv'?LIV[s.liv]||s.liv:k==='done'?(s.done?'oui':'non'):Str
 $('#copy').onclick=async()=>{const t=(cur()?.name||'Shotlist')+'\n\n'+sorted().map(s=>`Plan ${s.n} | ${s.video||'vidéo ?'} > ${s.scene||'scène ?'} | ${s.lieu||'?'} | ${s.creneau||'créneau ?'}\n  ${[LIV[s.liv],s.valeur,s.angle,s.mvt,s.optique].filter(Boolean).join(' · ')}\n  ${s.action||''}${s.notes?'\n  Notes : '+s.notes:''}`).join('\n\n');try{await navigator.clipboard.writeText(t);st('Shotlist copiée, triée par créneau')}catch(e){st('Copie refusée par le navigateur')}};
 $('#csv').onclick=async()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const rows=[COLS.map(c=>q(c[1])).join(';'),...sorted().map(s=>COLS.map(([k])=>q(val(s,k))).join(';'))];const fn='shotlist-'+String(cur()?.name||'tournage').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.csv';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([String.fromCharCode(0xFEFF)+rows.join('\n')],{type:'text/csv;charset=utf-8'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);st('CSV téléchargé')};
 
-function commitUndo(){if(!undo)return;clearTimeout(undo.t);const u=undo;undo=null;for(const s of u.shots){save(s.id,1);removePhotos(s.photos)}if(u.prj)savePrj(u.prj);$('#toast').hidden=true}
+function commitUndo(){if(!undo)return;clearTimeout(undo.t);const u=undo;undo=null;for(const s of u.shots)save(s.id,1);if(u.prj)savePrj(u.prj);$('#toast').hidden=true}
 function softDelete(list,label,vidKey){commitUndo();const p=cur();let prev=null;for(const s of list)shots.delete(s.id);if(vidKey&&p&&p.videos&&Object.prototype.hasOwnProperty.call(p.videos,vidKey)){prev={...p.videos};const v={...p.videos};delete v[vidKey];p.videos=v}
 undo={shots:list.map(s=>JSON.parse(JSON.stringify(s))),prj:prev?p.id:null,prev,t:setTimeout(commitUndo,6000)};render();$('#toastTxt').textContent=label;$('#toast').hidden=false}
 $('#undoBtn').onclick=()=>{if(!undo)return;clearTimeout(undo.t);const u=undo;undo=null;for(const s of u.shots)shots.set(s.id,s);if(u.prev){const p=projets.get(u.prj);if(p)p.videos=u.prev}$('#toast').hidden=true;render()};
@@ -597,6 +643,7 @@ menuBtn.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;menuBtn.setAttr
 document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('#menu')&&e.target!==menuBtn)closeMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 menu.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-pnew]')){pmode='new';closeMenu();render();return}if(t.closest('[data-pren]')){pmode='rename';closeMenu();render();return}
+if(t.closest('#trashBtn')){closeMenu();trashOpen=true;render();window.scrollTo({top:0});return}
 if(t.closest('#ckBtn')){closeMenu();ckShow=true;const ck=$('#ck');ck.hidden=false;ck.open=true;ck.scrollIntoView({block:'start',behavior:'smooth'});return}
 if(t.closest('#copy')||t.closest('#csv'))closeMenu();
 const ts=t.closest('[data-tset]');if(ts){ui.theme=ts.dataset.tset;keep();applyTheme()}});
@@ -611,7 +658,7 @@ $('#ck').addEventListener('toggle',e=>{if(!e.target.open){ckShow=false;e.target.
 applyTheme();
 render();
 async function enter(session){user=session.user;document.body.classList.remove('locked');
-const c=lsGet('sl-cache');if(c&&c.uid===user.id){for(const p of c.projets||[])projets.set(p.id,p);for(const s of c.shots||[])shots.set(s.id,normLiv(s));loaded=true}
+const c=cacheIn;if(c&&c.uid===user.id){for(const p of c.projets||[])projets.set(p.id,p);for(const s of c.shots||[])shots.set(s.id,normLiv(s));for(const [k,v] of c.base||[])base.set(k,v);for(const [k,v] of c.baseP||[])baseP.set(k,v);for(const t of c.trash||[])trash.set(t.id,t);loaded=true}
 render();subscribe();await loadAll();flush()}
 $('#login-form').addEventListener('submit',async e=>{e.preventDefault();$('#lock-err').textContent='';const b=$('#login-btn');b.disabled=true;b.textContent='Connexion…';
 const {data,error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#pw').value});b.disabled=false;b.textContent='Se connecter';
