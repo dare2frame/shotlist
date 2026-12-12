@@ -639,7 +639,7 @@ if(b.dataset.rm!==undefined){const gone=s.photos[+b.dataset.rm];s.photos=s.photo
 if(b.dataset.act==='dup'){const id=newId();const n={...JSON.parse(JSON.stringify(s)),id,n:nextN(s.video),done:false,sugg:false};shots.set(id,n);openCards.add(id);save(id,1);render();return}
 if(b.dataset.act==='del'){softDelete([s],'Plan '+s.n+' supprimé')}});
 L.addEventListener('change',async e=>{const t=e.target;if(t.type!=='file')return;const c=t.closest('.card'),id=c?.dataset.id,s0=shots.get(id);if(!s0||!t.files.length)return;const files=[...t.files];t.value='';t.closest('.add').classList.add('busy');busyIds.add(id);
-try{for(const file of files){try{st('Envoi de la photo…');const p=await uploadPhoto(file,s0);const s=shots.get(id);if(p&&s){s.photos=[...(s.photos||[]),p];s.sugg=false;save(id,1)}}catch(err){st('Photo non envoyée : format non lu par le navigateur, essaie un JPEG')}}}
+try{for(const file of files){try{st('Envoi de la photo…');const p=await uploadPhoto(file,s0);const s=shots.get(id);if(p&&s){s.photos=[...(s.photos||[]),p];s.sugg=false;autoCren(s);save(id,1)}}catch(err){st('Photo non envoyée : format non lu par le navigateur, essaie un JPEG')}}}
 finally{busyIds.delete(id);render()}});
 let heicLib=null;const heicCache=new WeakMap();
 const isHeic=f=>/hei[cf]/i.test(f.type||'')||/\.hei[cf]$/i.test(f.name||'');
@@ -660,6 +660,8 @@ const str=e=>{const c=u32(e+4),o=c>4?u32(e+8):e+8;let s='';for(let j=0;j<c-1&&j<
 const ifd0=u32(4);let s='';const ex=tag(ifd0,0x8769);if(ex>=0){const e=tag(u32(ex+8),0x9003);if(e>=0)s=str(e)}if(!s){const e=tag(ifd0,0x0132);if(e>=0)s=str(e)}
 const m=/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2})/.exec(s);return m&&m[1]!=='0000'?m[1]+'-'+m[2]+'-'+m[3]+' '+m[4]+':'+m[5]:''}catch(e){return''}}
 const withTaken=(o,t)=>t?{...o,taken:t}:o;
+// Créneau vide + photo datée : l'heure de prise de vue est pré-sélectionnée (le créneau saisi à la main n'est jamais remplacé).
+const autoCren=s=>{if(!s||String(s.creneau||'').trim())return'';const ts=(s.photos||[]).map(p=>p&&p.taken&&String(p.taken).slice(11,16)).filter(Boolean).sort();if(!ts.length)return'';s.creneau=ts[0];return ts[0]};
 const ptimes=s=>{const ts=[...new Set((s.photos||[]).map(p=>p&&p.taken&&String(p.taken).slice(11,16)).filter(Boolean))].sort().slice(0,4);
 return ts.length?`<span class="ptimes">${ts.map(t=>`<button type="button" class="chip" data-ptime="${esc(t)}" aria-pressed="${s.creneau===t}" title="Heure de prise de vue de la photo de repérage">Heure de la photo ${esc(t)}</button>`).join('')}</span>`:''};
 async function uploadPhoto(file,s){const taken=await readTaken(file);const {b}=await shrink(file,1600,.82);
@@ -866,14 +868,14 @@ if(needSign.size)setTimeout(signBatch,0)}
 function assignTo(targetId){const t=shots.get(targetId);if(!t)return;const items=[...ibSel].map(id=>shots.get(id)).filter(it=>it&&it.kind==='inbox'&&ibReady(it));if(!items.length)return;
 const keys=new Set((t.photos||[]).map(photoKey)),added=[];
 for(const it of items){const p=ibPhoto(it);if(!keys.has(photoKey(p))){added.push(clone(p));keys.add(photoKey(p))}it.assigned=[...new Set([...(it.assigned||[]),t.id])];save(it.id)}
-t.photos=[...(t.photos||[]),...added];t.sugg=false;save(t.id,1);ibSel.clear();closeSheet();render();
-assignUndo={target:t.id,keys:added.map(photoKey),items:items.map(i=>i.id)};const k=items.length;showToast(plural(k,'photo')+(k>1?' ajoutées':' ajoutée')+' au plan '+t.n+(t.video?' · '+t.video:''))}
-function undoAssign(){const u=assignUndo;assignUndo=null;if(!u)return;const t=shots.get(u.target);if(t){t.photos=(t.photos||[]).filter(p=>!u.keys.includes(photoKey(p)));save(t.id,1)}
+t.photos=[...(t.photos||[]),...added];t.sugg=false;const ac=autoCren(t);save(t.id,1);ibSel.clear();closeSheet();render();
+assignUndo={target:t.id,keys:added.map(photoKey),items:items.map(i=>i.id),cren:ac};const k=items.length;showToast(plural(k,'photo')+(k>1?' ajoutées':' ajoutée')+' au plan '+t.n+(t.video?' · '+t.video:''))}
+function undoAssign(){const u=assignUndo;assignUndo=null;if(!u)return;const t=shots.get(u.target);if(t){t.photos=(t.photos||[]).filter(p=>!u.keys.includes(photoKey(p)));if(u.cren&&t.creneau===u.cren)t.creneau='';save(t.id,1)}
 for(const id of u.items){const it=shots.get(id);if(it){it.assigned=(it.assigned||[]).filter(x=>x!==u.target);save(id)}}$('#toast').hidden=true;render()}
 function createPlans(video,scene){const items=[...ibSel].map(id=>shots.get(id)).filter(it=>it&&it.kind==='inbox'&&ibReady(it)).sort((a,b)=>(a.added||0)-(b.added||0));if(!items.length||!video)return;
 const p=cur();if(p&&!vNames().has(video)){p.videos={...(p.videos||{}),[video]:{done:false,created:Date.now()}};savePrj(p.id)}
 let n=nextN(video);const liv=guessLiv(video),made=[];
-for(const it of items){const id=newId();const s={...blank(video),id,n:n++,liv,scene:scene||'',photos:[clone(ibPhoto(it))]};shots.set(id,s);save(id);made.push(id);it.assigned=[...new Set([...(it.assigned||[]),id])];save(it.id)}
+for(const it of items){const id=newId();const s={...blank(video),id,n:n++,liv,scene:scene||'',photos:[clone(ibPhoto(it))]};autoCren(s);shots.set(id,s);save(id);made.push(id);it.assigned=[...new Set([...(it.assigned||[]),id])];save(it.id)}
 ibSel.clear();closeSheet();ui.vid=video;ui.view='resume';keep();assignUndo=null;render();showToast(plural(made.length,'plan')+(made.length>1?' créés':' créé')+' dans '+video+(scene?' › '+scene:''))}
 function bulkImport(files){const list=[...(files||[])].filter(f=>/^image\//.test(f.type||'')||isHeic(f));if(!list.length||!cur())return;
 if(ui.view!=='photos'){ui.view='photos';keep()}const proj=ui.proj;ibTotal+=list.length;
