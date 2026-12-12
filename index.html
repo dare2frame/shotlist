@@ -290,6 +290,25 @@ details.ck{border:0;border-radius:18px;background:var(--card);box-shadow:0 1px 2
 .thumb .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 .thumb .btn{background:var(--acc);border-color:var(--acc);color:var(--on-acc);border-radius:999px}
 @media(max-width:600px){.mini{grid-template-columns:110px minmax(0,1fr)}.mph{width:110px}}
+.sunpill{display:inline-flex;align-items:center;gap:8px;margin-top:10px;border:0;background:var(--card);border-radius:999px;padding:5px 14px 5px 6px;min-height:40px;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer;box-shadow:0 1px 2px rgba(35,33,30,.06);text-align:left}
+.sunpill[hidden]{display:none}
+.sunic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--sc);background:color-mix(in srgb,var(--sc) 15%,transparent)}.sunic svg{width:20px;height:20px;overflow:visible}
+.sunpill[data-ph=d]{--sc:light-dark(#c4880f,#f0c050)}.sunpill[data-ph=g]{--sc:light-dark(#d0651c,#f5a05a)}.sunpill[data-ph=b]{--sc:light-dark(#3f6fb0,#8fb3ea)}.sunpill[data-ph=n],.sunpill[data-ph=none]{--sc:var(--mute)}
+.sunpill[data-ph=none]{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--mute);font-weight:500}
+@media(prefers-reduced-motion:no-preference){.sunpill[data-ph=d] .rays{transform-origin:12px 12px;animation:sunspin 48s linear infinite}.sunpill[data-ph=g] .halo{transform-origin:12px 16px;animation:sunhalo 2.8s ease-in-out infinite alternate}.sunpill[data-ph=g] .rays{animation:sunfade 2.8s ease-in-out infinite alternate}.sunpill .stars circle{animation:sunfade 2.2s ease-in-out infinite alternate}.sunpill .stars circle+circle{animation-delay:1.1s}}
+@keyframes sunspin{to{transform:rotate(360deg)}}@keyframes sunhalo{from{transform:scale(.75)}to{transform:scale(1.08)}}@keyframes sunfade{from{opacity:.3}to{opacity:1}}
+.sunloc{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px 12px}.sunloc div{flex:1}.sunloc small{display:block;color:var(--mute);font-size:12px}
+.sunform{display:flex;gap:8px}.sunform input{flex:1}.sunacts{display:flex;flex-wrap:wrap;gap:8px}
+.sunnote{font-size:12px;color:var(--mute);margin:0}
+.sundays{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sundays .chip{display:inline-flex;align-items:center;gap:2px}.sundays .chip button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;min-height:28px}
+.sundays .chip.on{background:var(--acc);color:var(--on-acc);font-weight:600}.sundays .sunx{padding:0 0 0 8px;font-size:13px;opacity:.75}
+.sunadd{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}.sunadd input{width:auto;min-height:40px;padding:4px 8px}
+.suntl{position:relative;height:28px;border-radius:999px;overflow:hidden;background:light-dark(#2f3546,#0c0f16);margin-top:6px}
+.suntl i{position:absolute;top:0;bottom:0}.suntl .b{background:#3f6fb0}.suntl .g{background:#e3a04a}.suntl .d{background:light-dark(#f1e3b9,#8c7b4f)}.suntl .now{width:3px;margin-left:-1px;background:var(--ink);box-shadow:0 0 0 1px var(--bg)}
+.suntk{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:2px}
+.sunlist{list-style:none;margin:0;padding:0;display:grid;gap:4px}.sunlist li{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--card);border-radius:12px;font-size:15px}.sunlist b{margin-left:auto;font-variant-numeric:tabular-nums}
+.sunlist .dot{width:10px;height:10px;border-radius:50%;flex:none}.dot.b{background:#3f6fb0}.dot.g{background:#e3a04a}.dot.s{background:light-dark(#c4880f,#f0c050)}
+.suntag{font-style:normal;color:var(--acc);font-weight:700}.sunrg{font-size:13px;color:var(--acc);font-weight:600;margin-left:6px}
 </style>
 </head>
 <body class="locked">
@@ -307,7 +326,7 @@ details.ck{border:0;border-radius:18px;background:var(--card);box-shadow:0 1px 2
 <div class="app">
 <header class="band" style="padding-top:max(18px,env(safe-area-inset-top))"><div class="wrap">
   <div class="top">
-    <div><p class="kicker">Dossier de tournage <span id="st" role="status" data-state="busy" title="Chargement"></span></p><h1 id="pname">Shotlist</h1></div>
+    <div><p class="kicker">Dossier de tournage <span id="st" role="status" data-state="busy" title="Chargement"></span></p><h1 id="pname">Shotlist</h1><button type="button" class="sunpill" id="sunBtn" hidden></button></div>
     <div class="phead">
       <div class="pbar" id="pbar"></div>
       <button class="ghost iconb" id="themeBtn" type="button"></button>
@@ -317,6 +336,7 @@ details.ck{border:0;border-radius:18px;background:var(--card);box-shadow:0 1px 2
         <button class="mi" type="button" data-pnew="1">Nouveau dossier</button>
         <button class="mi" type="button" data-pren="1">Renommer le dossier</button>
         <button class="mi" type="button" id="ckBtn">Check-list préproduction</button>
+        <button class="mi" type="button" id="sunMi">Lumière du jour : lieu et dates</button>
         <button class="mi" type="button" id="trashBtn">Corbeille (plans supprimés)</button>
         <p class="mlab">Affichage</p>
         <label class="mrow">Grouper par <select id="grp" aria-label="Grouper par"><option value="video">Vidéo et scène</option><option value="lieu">Lieu</option><option value="creneau">Créneau (plan de travail)</option><option value="n">Numéro</option></select></label>
@@ -347,6 +367,7 @@ details.ck{border:0;border-radius:18px;background:var(--card);box-shadow:0 1px 2
 <div id="lb" role="dialog" aria-label="Photo de repérage"><img alt=""></div>
 <div class="selbar" id="selbar" hidden></div>
 <div class="sheet" id="sheet" hidden></div>
+<div class="sheet" id="sunSheet" hidden></div>
 <div class="toast" id="toast" hidden role="status"><span id="toastTxt"></span><button type="button" id="undoBtn">Annuler</button></div>
 <div class="thumb" aria-label="Actions rapides"><div class="seg" role="group" aria-label="Affichage"><button data-view="scenes">Scènes</button><button data-view="resume">Résumés</button><button data-view="detail">Détails</button><button data-view="photos">Photos</button></div><button class="btn" data-addshot="1">+ Plan</button></div>
 <datalist id="dl-creneau"><option>Lever du soleil</option><option>Matin</option><option>Midi</option><option>Après-midi</option><option>Golden hour</option><option>Coucher du soleil</option><option>Heure bleue</option><option>Nuit</option></datalist>
@@ -420,7 +441,7 @@ ${ui.grp==='video'&&s.video&&s.scene&&!ctxOpen.has(s.id)?`<button type="button" 
 ${s.sugg?'<span class="sugg">Suggestion : à adapter ou supprimer</span>':''}
 </header>
 <div class="body">
-<div class="fields"><div class="chiprow">${chipsFld('valeur','Valeur de plan',VALEURS,s)}${chipsFld('angle','Angle de prise de vue',ANGLES,s)}${chipsFld('mvt','Mouvement de caméra',MVTS,s)}</div>${fld('creneau','Créneau ou heure',s,'dl-creneau')}${fld('meteo','Météo requise',s,METEO)}${fld('optique','Focale / cadence',s,'')}</div>
+<div class="fields"><div class="chiprow">${chipsFld('valeur','Valeur de plan',VALEURS,s)}${chipsFld('angle','Angle de prise de vue',ANGLES,s)}${chipsFld('mvt','Mouvement de caméra',MVTS,s)}</div>${fld('creneau','Créneau ou heure'+sunTag(s.creneau),s,'dl-creneau')}${fld('meteo','Météo requise',s,METEO)}${fld('optique','Focale / cadence',s,'')}</div>
 <div class="texts">
 <label class="f"><span>Action : ce qu'on voit, ce que fait le figurant</span><textarea data-f="action" rows="2">${esc(s.action)}</textarea></label>
 <label class="f"><span>Notes : staging, accessoires, son</span><textarea data-f="notes" rows="2">${esc(s.notes)}</textarea></label>
@@ -433,7 +454,7 @@ ${ibTodo().some(ibReady)?`<button type="button" class="add addib" data-frominbox
 </article>`;
 const mini=s=>{const ph=firstPhoto(s);return`<article class="card mini${s.done?' done':''}" data-id="${esc(s.id)}" style="${cvar(s)}">
 <div class="mphw"><button class="mph" ${ph?`data-zoom="${ph[1]}" aria-label="Agrandir la photo"`:'data-act="open" aria-label="Déplier le plan"'}>${ph?`<img src="${esc(ph[0])}" alt="" loading="lazy">${s.photos.length>1?`<em>+${s.photos.length-1}</em>`:''}`:`<b>${esc(s.n)}</b>`}</button><button type="button" class="mdone" data-done="1" aria-pressed="${!!s.done}" aria-label="${s.done?'Plan fait, toucher pour annuler':'Marquer le plan comme fait'}">✓</button></div>
-<div class="mtx"><p class="mhead"><b>Plan ${esc(s.n)}</b>${s.lieu?' · '+esc(s.lieu):''}${s.creneau?' · '+esc(s.creneau):''}</p><p class="sact">${esc(s.action||'Action à décrire')}</p><p class="stech">${esc([LIV[s.liv],s.valeur,s.angle,s.mvt].filter(Boolean).join(' · '))}</p></div>
+<div class="mtx"><p class="mhead"><b>Plan ${esc(s.n)}</b>${s.lieu?' · '+esc(s.lieu):''}${s.creneau?' · '+esc(s.creneau)+sunTag(s.creneau,1):''}</p><p class="sact">${esc(s.action||'Action à décrire')}</p><p class="stech">${esc([LIV[s.liv],s.valeur,s.angle,s.mvt].filter(Boolean).join(' · '))}</p></div>
 <div class="mact">${ui.grp==='video'&&!ui.hide?`<button type="button" class="grip" data-grip="1" aria-label="Glisser pour déplacer le plan" title="Glisser pour déplacer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg></button>`:''}<button class="ghost" data-act="open">Déplier</button></div>
 </article>`};
 const cards=a=>`<div class="cards${ui.view==='resume'&&ui.layout==='grid'?' grid':''}">${a.map(s=>ui.view==='resume'&&!openCards.has(s.id)?mini(s):card(s)).join('')}</div>`;
@@ -462,7 +483,7 @@ if(newVid&&!busy){const i=$('#newVid');if(i){i.focus();i.scrollIntoView({inline:
 const uniq=k=>[...new Set(all.map(s=>s[k]).filter(Boolean))].sort().map(l=>`<option>${esc(l)}</option>`).join('');$('#dl-lieu').innerHTML=uniq('lieu');$('#dl-video').innerHTML=uniq('video');$('#dl-scene').innerHTML=uniq('scene')}
 let ckShow=false;function renderCk(){const ck=cur()?.ck||{};$('#ck').hidden=!cur()||!ckShow;$('#cklist').innerHTML=CK.map((t,i)=>`<li><label><input type="checkbox" data-ck="${i}"${ck[i]?' checked':''}> <span>${esc(t)}</span></label></li>`).join('')}
 function render(){const a=document.activeElement,fid=a?.closest?.('.card')?.dataset.id,ff=a?.dataset?.f;
-fixProj();renderPbar();const p=cur();$('#pname').textContent=p?p.name:'Shotlist';renderCk();
+fixProj();renderPbar();const p=cur();$('#pname').textContent=p?p.name:'Shotlist';renderCk();renderSunPill();
 if(!p){$('#tabs').innerHTML='';$('#list').innerHTML=`<div class="empty">${loaded?'Aucun dossier de tournage. Crée le premier avec « + Dossier » en haut.':'Chargement des dossiers…'}</div>`;return}
 meters();$('#grp').value=ui.grp;$('#hide').checked=ui.hide;
 document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===ui.view));
@@ -481,7 +502,7 @@ if(ui.view==='scenes')return`<div class="scn"><h3>${sTitle(sc,i)} <span>${plural
 const closed=ui.closed.includes(key),sg=closed&&ui.view==='resume'&&!ui.hide&&sc!==NOSC?`<button type="button" class="grip sgrip" data-sgrip="1" aria-label="Glisser pour déplacer la scène" title="Glisser pour déplacer la scène"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg></button>`:'';
 return`<details class="scn" data-sc="${esc(key)}"${closed?'':' open'}><summary><h3>${sTitle(sc,i)} <span>${plural(q.length,'plan')} · ${d}/${q.length} faits</span>${sg}</h3></summary>${cards(q)}<button class="ghost addin" data-v="${esc(rv)}" data-s="${esc(sc===NOSC?'':sc)}">+ Plan dans cette scène</button></details>`}).join('')}</section>`}).join('')}
 else{const g=new Map();for(const s of xs){const k=ui.grp==='lieu'?(s.lieu||'Lieu non défini'):ui.grp==='creneau'?slotName(s.creneau):'Tous les plans';if(!g.has(k))g.set(k,{r:ui.grp==='creneau'?rank(s.creneau):0,items:[]});g.get(k).items.push(s)}
-html=[...g.entries()].sort((x,y)=>ui.grp==='creneau'?x[1].r-y[1].r:x[0].localeCompare(y[0],'fr')).map(([k,v])=>`<div class="scn"><h3>${esc(k)} <span>${plural(v.items.length,'plan')}</span></h3>${ui.view==='scenes'?strip(v.items):cards(v.items)}</div>`).join('')}
+html=[...g.entries()].sort((x,y)=>ui.grp==='creneau'?x[1].r-y[1].r:x[0].localeCompare(y[0],'fr')).map(([k,v])=>`<div class="scn"><h3>${esc(k)} <span>${plural(v.items.length,'plan')}</span>${ui.grp==='creneau'?sunRange(v.r):''}</h3>${ui.view==='scenes'?strip(v.items):cards(v.items)}</div>`).join('')}
 const keys=[...html.matchAll(/data-sc="([^"]*)"/g)].map(m=>m[1].replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>'));
 const allClosed=keys.length&&keys.every(k=>ui.closed.includes(k));
 const fold=ui.grp==='video'&&ui.view!=='scenes'&&keys.length>1?`<div class="foldbar"><button type="button" class="ghost" data-foldall="${allClosed?'open':'close'}">${allClosed?'Déplier toutes les scènes':'Replier toutes les scènes'}</button>${allClosed&&ui.view==='resume'&&!ui.hide?'<span>Glisse une scène par sa poignée pour changer l’ordre</span>':''}</div>`:'';
@@ -694,6 +715,106 @@ function applyTheme(){const t=ui.theme||'auto';if(t==='auto'){if(vt)root.setAttr
 const b=$('#themeBtn');b.innerHTML=ICON[t];b.setAttribute('aria-label',TNAME[t]+', toucher pour changer');b.title=TNAME[t];document.querySelectorAll('[data-tset]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tset===t))}
 new MutationObserver(()=>{const v=root.getAttribute('data-theme');const t=ui.theme||'auto';if(t==='auto'){vt=v;return}if(v!==t){vt=v;root.setAttribute('data-theme',t)}}).observe(root,{attributes:true,attributeFilter:['data-theme']});
 $('#themeBtn').onclick=()=>{const order=['auto','light','dark'];ui.theme=order[(order.indexOf(ui.theme||'auto')+1)%3];keep();applyTheme();st(TNAME[ui.theme])};
+// ---------- Lumière du jour : golden hour et heure bleue, calculées sur l'appareil ----------
+// Le lieu et les dates de tournage vivent dans projet.ck sous les clés _lieu et _dates : le moteur de
+// synchro les fusionne clé par clé comme la check-list, sans colonne à ajouter dans Supabase.
+// Golden hour : soleil entre +6° et -4°. Heure bleue : entre -4° et -6°. Formules de position solaire
+// classiques (même méthode que SunCalc), précision de l'ordre de la minute.
+const SUN=(()=>{const R=Math.PI/180,DAY=864e5,J1970=2440588,J2000=2451545,E=R*23.4397,J0=.0009,P2=2*Math.PI,sin=Math.sin,cos=Math.cos;
+const days=t=>t/DAY-.5+J1970-J2000,fromJ=j=>(j+.5-J1970)*DAY;
+const anom=d=>R*(357.5291+.98560028*d),eclon=m=>m+R*(1.9148*sin(m)+.02*sin(2*m)+.0003*sin(3*m))+R*102.9372+Math.PI;
+const decl=l=>Math.asin(sin(E)*sin(l)),ra=l=>Math.atan2(sin(l)*cos(E),cos(l));
+function alt(t,lat,lon){const d=days(t),l=eclon(anom(d)),H=R*(280.16+360.9856235*d)+R*lon-ra(l),p=R*lat,dc=decl(l);return Math.asin(sin(p)*sin(dc)+cos(p)*cos(dc)*cos(H))/R}
+function times(t,lat,lon){const lw=-R*lon,p=R*lat,d=days(t),n=Math.round(d-J0-lw/P2),ds=J0+lw/P2+n,m=anom(ds),l=eclon(m),dc=decl(l),tr=a=>J2000+a+.0053*sin(m)-.0069*sin(2*l),noon=tr(ds);
+const o={noon:fromJ(noon)};
+for(const [k,h] of [['b',-6],['g',-4],['s',-.833],['h',6]]){const w=Math.acos((sin(h*R)-sin(p)*sin(dc))/(cos(p)*cos(dc))),js=tr(J0+(w+lw)/P2+n);o[k+'1']=isNaN(js)?NaN:fromJ(noon-(js-noon));o[k+'2']=isNaN(js)?NaN:fromJ(js)}
+return o}
+return{alt,times,DAY}})();
+const TZC={fr:'Europe/Paris',be:'Europe/Brussels',ch:'Europe/Zurich',lu:'Europe/Luxembourg',mc:'Europe/Monaco',it:'Europe/Rome',es:'Europe/Madrid',pt:'Europe/Lisbon',de:'Europe/Berlin',nl:'Europe/Amsterdam',gb:'Europe/London',ie:'Europe/Dublin',at:'Europe/Vienna',gr:'Europe/Athens',hr:'Europe/Zagreb',si:'Europe/Ljubljana',mt:'Europe/Malta',cy:'Asia/Nicosia',tr:'Europe/Istanbul',dk:'Europe/Copenhagen',se:'Europe/Stockholm',no:'Europe/Oslo',fi:'Europe/Helsinki',is:'Atlantic/Reykjavik',pl:'Europe/Warsaw',cz:'Europe/Prague',hu:'Europe/Budapest',me:'Europe/Podgorica',al:'Europe/Tirane',ma:'Africa/Casablanca',tn:'Africa/Tunis',dz:'Africa/Algiers',eg:'Africa/Cairo',ae:'Asia/Dubai',mu:'Indian/Mauritius',sc:'Indian/Mahe',mv:'Indian/Maldives',th:'Asia/Bangkok',id:'Asia/Makassar',jp:'Asia/Tokyo'};
+const devTz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return''}};
+const lonTz=lon=>{const h=Math.round(lon/15);return h?'Etc/GMT'+(h>0?'-':'+')+Math.abs(h):'Etc/GMT'};
+function guessTz(cc,lat,lon){cc=String(cc||'').toLowerCase();if(cc==='fr'&&(lon<-6||lon>10||lat<41))return[lonTz(lon),1];if(cc==='es'&&lon<-12)return['Atlantic/Canary',0];if(cc==='pt'&&lon<-20)return['Atlantic/Azores',0];if(cc==='pt'&&lon<-14)return['Atlantic/Madeira',0];if(TZC[cc])return[TZC[cc],0];return[lonTz(lon),1]}
+const tzOk=tz=>{if(!tz)return undefined;try{new Intl.DateTimeFormat('fr',{timeZone:tz});return tz}catch(e){return undefined}};
+const tzName=tz=>{tz=tz||devTz();const m=/^Etc\/GMT(?:([+-])(\d+))?$/.exec(tz);return m?'UTC'+(m[1]?(m[1]==='-'?'+':'-')+m[2]:''):tz};
+const FMT=new Map();const fmtr=(tz,o)=>{const k=(tz||'')+JSON.stringify(o);if(!FMT.has(k))FMT.set(k,new Intl.DateTimeFormat(o.year?'en-CA':'fr-FR',{...o,timeZone:tzOk(tz)}));return FMT.get(k)};
+const hm=(t,tz)=>isFinite(t)?fmtr(tz,{hour:'numeric',minute:'2-digit',hourCycle:'h23'}).format(t):'·';
+const dayStr=(t,tz)=>fmtr(tz,{year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
+const lmin=(t,tz)=>{const o={};for(const x of fmtr(tz,{hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(t))o[x.type]=+x.value;return(o.hour%24)*60+(o.minute||0)};
+const addD=(ds,n)=>new Date(Date.parse(ds+'T12:00:00Z')+n*SUN.DAY).toISOString().slice(0,10);
+const dayT=(ds,lon)=>Date.parse(ds+'T12:00:00Z')-lon/15*36e5;
+const dLabel=ds=>new Intl.DateTimeFormat('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(Date.parse(ds+'T12:00:00Z'));
+const sunLieu=()=>{const l=cur()?.ck?._lieu;return l&&isFinite(l.lat)&&isFinite(l.lon)?l:null};
+let sunOpen=false,sunEdit=false,sunRes=[],sunMsg='',sunQv='',sunDay=null,sunDayP=null;
+function refDay(){const p=cur(),l=sunLieu(),td=dayStr(Date.now(),l&&l.tz);if(sunDay&&sunDayP===(p&&p.id))return sunDay;const ds=((p&&p.ck&&p.ck._dates)||[]).filter(d=>d>=td).sort();return ds[0]||td}
+const dayTimes=(ds,l)=>SUN.times(dayT(ds,l.lon),l.lat,l.lon);
+const SICON={
+d:'<svg viewBox="0 0 24 24" aria-hidden="true"><g class="rays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g><circle cx="12" cy="12" r="4.5" fill="currentColor"/></svg>',
+g:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="halo" cx="12" cy="16" r="8" fill="currentColor" opacity=".2"/><g class="rays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4.5V7M5 8.6l1.8 1.8M19 8.6l-1.8 1.8M2.5 15H5M19 15h2.5"/></g><path d="M7 16a5 5 0 0 1 10 0z" fill="currentColor"/><path d="M3 19h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+b:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z" fill="currentColor"/><g class="stars" fill="currentColor"><circle cx="17" cy="5" r="1.2"/><circle cx="21" cy="9" r=".9"/></g></svg>'};
+SICON.n=SICON.b;
+const NOMS={g:'Golden hour',b:'Heure bleue'};
+function until(t,now,tz){const m=Math.round((t-now)/6e4);if(m<1)return'maintenant';if(m<60)return'dans '+m+' min';if(m<=720)return'dans '+Math.floor(m/60)+' h '+String(m%60).padStart(2,'0');return(dayStr(t,tz)===dayStr(now,tz)?'à ':dayStr(t,tz)===addD(dayStr(now,tz),1)?'demain à ':dLabel(dayStr(t,tz))+' à ')+hm(t,tz)}
+function sunNow(l){const now=Date.now(),td=dayStr(now,l.tz),ev=[];
+for(const o of [-1,0,1,2]){const T=dayTimes(addD(td,o),l);for(const [k,ph] of [['b1','b'],['g1','g'],['h1','d'],['h2','g'],['g2','b'],['b2','n']])if(isFinite(T[k]))ev.push([T[k],ph])}
+ev.sort((a,b)=>a[0]-b[0]);const a=SUN.alt(now,l.lat,l.lon),ph=a>6?'d':a>-4?'g':a>-6?'b':'n';
+if(ph==='g'||ph==='b'){const end=ev.find(e=>e[0]>now);return{ph,txt:NOMS[ph]+(end?' jusqu’à '+hm(end[0],l.tz):' en cours')}}
+const nx=ev.find(e=>e[0]>now&&(e[1]==='g'||e[1]==='b'));
+return nx?{ph,txt:NOMS[nx[1]]+' '+until(nx[0],now,l.tz)}:{ph,txt:'Pas de golden hour ces jours-ci'}}
+function renderSunPill(){const b=$('#sunBtn');if(!b)return;const p=cur();if(!p){b.hidden=true;return}b.hidden=false;const l=sunLieu();
+const n=l?sunNow(l):{ph:'none',txt:'Golden hour : indique le lieu'},k=n.ph+'|'+n.txt;if(b.dataset.k===k)return;b.dataset.k=k;b.dataset.ph=n.ph;
+b.innerHTML=`<span class="sunic">${SICON[n.ph]||SICON.d}</span><span>${esc(n.txt)}</span>`;b.setAttribute('aria-label',l?'Lumière du jour à '+l.label+' : '+n.txt+'. Ouvrir la journée':'Lumière du jour : indiquer le lieu du tournage')}
+const sunKey=v=>{const s=String(v||'').toLowerCase();return/golden|heure dor/.test(s)?'golden':/bleue|blue/.test(s)?'bleue':/coucher|sunset/.test(s)?'coucher':/lever|aube|sunrise/.test(s)?'lever':''};
+function sunPick(v,morning){const l=sunLieu();if(!l)return'';const k=sunKey(v),T=dayTimes(refDay(),l),f=t=>hm(t,l.tz);
+if(k==='lever')return f(T.s1);if(k==='coucher')return f(T.s2);if(k==='golden')return morning?f(T.g1):f(T.h2);if(k==='bleue')return morning?f(T.b1):f(T.g2);return''}
+const sunTag=(v,plain)=>{const t=sunPick(v,/matin|aube|morning/i.test(String(v||'')));return!t||t==='·'?'':plain?' '+t:` <em class="suntag">${t}</em>`};
+function sunRange(r){const l=sunLieu(),k=(SLOTS[r]||[])[0];if(!l||!['lever','golden','coucher','bleue'].includes(k))return'';const rd=refDay(),T=dayTimes(rd,l),f=t=>hm(t,l.tz),R2=(a,b)=>f(a)+' à '+f(b);
+const t=k==='lever'?f(T.s1):k==='coucher'?f(T.s2):k==='golden'?R2(T.g1,T.h1)+' · '+R2(T.h2,T.g2):R2(T.b1,T.g1)+' · '+R2(T.g2,T.b2);
+return`<span class="sunrg">${t}${rd===dayStr(Date.now(),l.tz)?'':' ('+esc(dLabel(rd))+')'}</span>`}
+const placeName=x=>{const a=x.address||{},town=a.city||a.town||a.village||a.municipality||a.hamlet||'';const s=[...new Set([x.name||'',town].filter(Boolean))].join(', ');return s||String(x.display_name||'').split(',').slice(0,2).join(',').trim()};
+function setLieu(o){const p=cur();if(!p)return;p.ck={...(p.ck||{}),_lieu:{lat:Math.round(o.lat*1e5)/1e5,lon:Math.round(o.lon*1e5)/1e5,label:String(o.label||'Lieu du tournage').slice(0,120),tz:o.tz||devTz(),est:o.est?1:0}};savePrj(p.id);sunEdit=false;sunRes=[];sunMsg='';renderSunSheet();render()}
+function addDate(d){const p=cur();if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(d))return;const c=p.ck||{};p.ck={...c,_dates:[...new Set([...(c._dates||[]),d])].sort()};savePrj(p.id);sunDay=d;sunDayP=p.id;renderSunSheet();render()}
+function delDate(d){const p=cur();if(!p)return;const c=p.ck||{};p.ck={...c,_dates:(c._dates||[]).filter(x=>x!==d)};savePrj(p.id);if(sunDay===d)sunDay=null;renderSunSheet();render()}
+async function sunSearch(q){sunMsg='Recherche…';sunRes=[];renderSunSheet();
+try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&accept-language=fr&q='+encodeURIComponent(q));if(!r.ok)throw new Error(r.status);const a=await r.json();
+sunRes=a.map(x=>({lat:+x.lat,lon:+x.lon,label:placeName(x),full:x.display_name||'',cc:x.address&&x.address.country_code})).filter((x,i,arr)=>isFinite(x.lat)&&isFinite(x.lon)&&arr.findIndex(y=>y.full===x.full)===i);sunMsg=sunRes.length?'':'Aucun lieu trouvé. Essaie avec la ville ou le code postal.'}
+catch(e){sunMsg=navigator.onLine?'Recherche impossible pour le moment, réessaie dans un instant.':'Hors connexion : la recherche d’un lieu demande du réseau (le calcul de la lumière, lui, marche sans).'}
+if(sunOpen)renderSunSheet()}
+function sunGeo(){if(!navigator.geolocation){sunMsg='Position indisponible sur cet appareil.';renderSunSheet();return}sunMsg='Localisation…';renderSunSheet();
+navigator.geolocation.getCurrentPosition(async pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;setLieu({lat,lon,label:'Ma position',tz:devTz(),est:0});
+try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=fr&lat=${lat}&lon=${lon}`);if(!r.ok)return;const lb=placeName(await r.json()),p=cur(),c=p&&p.ck&&p.ck._lieu;
+if(lb&&c&&c.label==='Ma position'&&Math.abs(c.lat-lat)<1e-3&&Math.abs(c.lon-lon)<1e-3){p.ck={...p.ck,_lieu:{...c,label:lb}};savePrj(p.id);if(sunOpen)renderSunSheet();render()}}catch(e){}},
+e=>{sunMsg=e.code===1?'Position refusée : autorise la localisation pour ce site, ou cherche le lieu par son nom.':'Position indisponible : réessaie, ou cherche le lieu par son nom.';if(sunOpen)renderSunSheet()},{enableHighAccuracy:false,timeout:15000,maximumAge:300000})}
+function renderSunSheet(){const sh=$('#sunSheet');const p=cur();if(!sunOpen||!p){sunOpen=false;sh.hidden=true;sh.innerHTML='';return}sh.hidden=false;const l=sunLieu(),edit=sunEdit||!l;
+let h=`<div class="shbox sunbox" role="dialog" aria-modal="true" aria-labelledby="sunH"><div class="shhead"><h3 id="sunH">Lumière du jour</h3><button type="button" class="ghost" data-sunclose="1" aria-label="Fermer">✕</button></div><p class="shg">Lieu du tournage</p>`;
+if(!edit)h+=`<div class="sunloc"><div><b>${esc(l.label)}</b><small>${l.est?'Fuseau estimé d’après la longitude, à vérifier':'Heures locales du lieu'} (${esc(tzName(l.tz))})</small></div><button type="button" class="ghost" data-sunedit="1">Modifier</button></div>`;
+else h+=`<form class="sunform" id="sunForm"><input id="sunQ" type="search" enterkeyhint="search" placeholder="Ville, adresse ou lieu-dit" value="${esc(sunQv)}" autocomplete="off" aria-label="Lieu du tournage"><button class="btn" type="submit">Chercher</button></form><div class="sunacts"><button type="button" class="ghost" data-sungeo="1">Utiliser ma position</button>${l?'<button type="button" class="ghost" data-suncancel="1">Annuler</button>':''}</div>${sunMsg?`<p class="sunnote" role="status">${esc(sunMsg)}</p>`:''}${sunRes.length?`<div class="shlist">${sunRes.map((r,i)=>`<button type="button" class="shrow" data-sunpick="${i}"><span><b>${esc(r.label)}</b><small>${esc(r.full)}</small></span></button>`).join('')}</div>`:''}`;
+if(l){const tz=l.tz,f=t=>hm(t,tz),td=dayStr(Date.now(),tz),rd=refDay(),dates=(p.ck&&p.ck._dates)||[],T=dayTimes(rd,l),R2=(a,b)=>isFinite(a)&&isFinite(b)?f(a)+' à '+f(b):'·';
+const pc=t=>lmin(t,tz)/14.4,seg=(a,b,c)=>isFinite(a)&&isFinite(b)?`<i class="${c}" style="left:${pc(a).toFixed(2)}%;width:${Math.max(.5,pc(b)-pc(a)).toFixed(2)}%"></i>`:'';
+const cnt={};for(const s of projShots()){const k=sunKey(s.creneau);if(['golden','bleue','lever','coucher'].includes(k))cnt[k]=(cnt[k]||0)+1}
+const parts=[['golden','en golden hour'],['bleue','à l’heure bleue'],['lever','au lever du soleil'],['coucher','au coucher du soleil']].filter(([k])=>cnt[k]).map(([k,t])=>plural(cnt[k],'plan')+' '+t);
+h+=`<p class="shg">Jour</p><div class="sundays"><button type="button" class="chip${rd===td?' on':''}" data-sunday="${td}" aria-pressed="${rd===td}">Aujourd’hui</button>${dates.filter(d=>d!==td).map(d=>`<span class="chip${rd===d?' on':''}"><button type="button" data-sunday="${d}" aria-pressed="${rd===d}">${esc(dLabel(d))}${d<td?' (passé)':''}</button><button type="button" class="sunx" data-sundel="${d}" aria-label="Retirer le ${esc(dLabel(d))}">✕</button></span>`).join('')}<label class="sunadd"><span>+ Date de tournage</span><input type="date" id="sunAdd" aria-label="Ajouter une date de tournage"></label></div>`;
+h+=`<div class="suntl" aria-hidden="true">${seg(T.b1,T.g1,'b')}${seg(T.g1,T.h1,'g')}${seg(T.h1,T.h2,'d')}${seg(T.h2,T.g2,'g')}${seg(T.g2,T.b2,'b')}${rd===td?`<i class="now" style="left:${pc(Date.now()).toFixed(2)}%"></i>`:''}</div><div class="suntk" aria-hidden="true"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div>`;
+if(!isFinite(T.s1))h+=`<p class="sunnote">Pas de lever ni de coucher du soleil ce jour-là à cette latitude.</p>`;
+h+=`<p class="shg">Matin</p><ul class="sunlist"><li><i class="dot b"></i>Heure bleue<b>${R2(T.b1,T.g1)}</b></li><li><i class="dot s"></i>Lever du soleil<b>${f(T.s1)}</b></li><li><i class="dot g"></i>Golden hour<b>${R2(T.g1,T.h1)}</b></li></ul>`;
+h+=`<p class="shg">Soir</p><ul class="sunlist"><li><i class="dot g"></i>Golden hour<b>${R2(T.h2,T.g2)}</b></li><li><i class="dot s"></i>Coucher du soleil<b>${f(T.s2)}</b></li><li><i class="dot b"></i>Heure bleue<b>${R2(T.g2,T.b2)}</b></li></ul>`;
+h+=`<p class="sunnote">${parts.length?'Dans ce dossier : '+parts.join(', ')+'. ':''}Les créneaux des plans affichent les heures du jour choisi ici.</p>`}
+h+=`<p class="sunnote">Golden hour : soleil entre 6° au-dessus et 4° sous l’horizon. Heure bleue : entre 4° et 6° sous l’horizon. Calcul fait sur l’appareil à partir de la position du soleil, il marche hors connexion. Recherche de lieux : © OpenStreetMap.</p></div>`;
+sh.innerHTML=h}
+function openSun(){sunOpen=true;sunEdit=false;sunMsg='';sunRes=[];renderSunSheet();const i=$('#sunQ');if(i&&!touch)i.focus()}
+$('#sunBtn').onclick=openSun;
+{const sS=$('#sunSheet');
+sS.addEventListener('click',e=>{const t=e.target;let b;if(t===sS||t.closest('[data-sunclose]')){sunOpen=false;renderSunSheet();return}
+if(t.closest('[data-sunedit]')){sunEdit=true;sunQv='';sunRes=[];sunMsg='';renderSunSheet();const i=$('#sunQ');if(i)i.focus();return}
+if(t.closest('[data-suncancel]')){sunEdit=false;sunMsg='';sunRes=[];renderSunSheet();return}
+if(t.closest('[data-sungeo]')){sunGeo();return}
+if((b=t.closest('[data-sunpick]'))){const r=sunRes[+b.dataset.sunpick];if(r){const [tz,est]=guessTz(r.cc,r.lat,r.lon);setLieu({...r,tz,est})}return}
+if((b=t.closest('[data-sundel]'))){delDate(b.dataset.sundel);return}
+if((b=t.closest('[data-sunday]'))){sunDay=b.dataset.sunday;sunDayP=ui.proj;renderSunSheet();render()}});
+sS.addEventListener('submit',e=>{e.preventDefault();const i=$('#sunQ'),q=i?i.value.trim():'';sunQv=q;if(q)sunSearch(q)});
+sS.addEventListener('change',e=>{if(e.target.id==='sunAdd'&&e.target.value)addDate(e.target.value)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sunOpen){sunOpen=false;renderSunSheet()}});
+setInterval(()=>{renderSunPill();if(sunOpen&&!sS.contains(document.activeElement))renderSunSheet()},30000)}
+$('#sunMi').onclick=()=>{closeMenu();openSun()};
 // ---------- Photos à trier : import en vrac par dossier, puis attribution aux plans ----------
 // Chaque photo importée est une ligne "kind: inbox" de la table shots : elle profite du même moteur
 // de synchro fiable (fusion, corbeille, hors connexion) sans rien changer à la base.
