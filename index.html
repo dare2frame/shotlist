@@ -309,6 +309,7 @@ details.ck{border:0;border-radius:18px;background:var(--card);box-shadow:0 1px 2
 .sunlist{list-style:none;margin:0;padding:0;display:grid;gap:4px}.sunlist li{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--card);border-radius:12px;font-size:15px}.sunlist b{margin-left:auto;font-variant-numeric:tabular-nums}
 .sunlist .dot{width:10px;height:10px;border-radius:50%;flex:none}.dot.b{background:#3f6fb0}.dot.g{background:#e3a04a}.dot.s{background:light-dark(#c4880f,#f0c050)}
 .suntag{font-style:normal;color:var(--acc);font-weight:700}.sunrg{font-size:13px;color:var(--acc);font-weight:600;margin-left:6px}
+.ptimes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ptimes .chip{min-height:34px;font-size:13px;padding:4px 12px}
 </style>
 </head>
 <body class="locked">
@@ -441,7 +442,7 @@ ${ui.grp==='video'&&s.video&&s.scene&&!ctxOpen.has(s.id)?`<button type="button" 
 ${s.sugg?'<span class="sugg">Suggestion : à adapter ou supprimer</span>':''}
 </header>
 <div class="body">
-<div class="fields"><div class="chiprow">${chipsFld('valeur','Valeur de plan',VALEURS,s)}${chipsFld('angle','Angle de prise de vue',ANGLES,s)}${chipsFld('mvt','Mouvement de caméra',MVTS,s)}</div>${fld('creneau','Créneau ou heure'+sunTag(s.creneau),s,'dl-creneau')}${fld('meteo','Météo requise',s,METEO)}${fld('optique','Focale / cadence',s,'')}</div>
+<div class="fields"><div class="chiprow">${chipsFld('valeur','Valeur de plan',VALEURS,s)}${chipsFld('angle','Angle de prise de vue',ANGLES,s)}${chipsFld('mvt','Mouvement de caméra',MVTS,s)}</div>${fld('creneau','Créneau ou heure'+sunTag(s.creneau),s,'dl-creneau').replace('</label>',ptimes(s)+'</label>')}${fld('meteo','Météo requise',s,METEO)}${fld('optique','Focale / cadence',s,'')}</div>
 <div class="texts">
 <label class="f"><span>Action : ce qu'on voit, ce que fait le figurant</span><textarea data-f="action" rows="2">${esc(s.action)}</textarea></label>
 <label class="f"><span>Notes : staging, accessoires, son</span><textarea data-f="notes" rows="2">${esc(s.notes)}</textarea></label>
@@ -649,11 +650,23 @@ const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('shotlist',1);r.onu
 const idbDo=async(mode,fn)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('photos',mode);const r=fn(t.objectStore('photos'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})};
 const uid4=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 async function putPhoto(blob,s){const path=user.id+'/'+s.id+'/'+uid4()+'.jpg';const {error}=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;return path}
-async function uploadPhoto(file,s){const {b}=await shrink(file,1600,.82);
-if(sb&&user&&navigator.onLine){try{const path=await putPhoto(b,s);preview.set(path,URL.createObjectURL(b));return{path}}catch(e){}}
-const key=uid4();await idbDo('readwrite',o=>o.put(b,key));const {cv}=await shrink(file,480,.7);st('Photo gardée sur cet appareil, envoi au retour du réseau');return{pending:key,data:cv.toDataURL('image/jpeg',.7)}}
+// Heure de prise de vue : lue dans les métadonnées EXIF du fichier d'origine (JPEG ou HEIC) avant la réduction,
+// qui efface ces métadonnées. Rangée dans l'objet photo (champ taken, "AAAA-MM-JJ HH:MM", heure de l'appareil).
+async function readTaken(file){try{const buf=new Uint8Array(await file.slice(0,Math.min(file.size||0,40*1048576)).arrayBuffer());let i=-1;
+for(let k=buf.indexOf(0x45);k>=0&&k<buf.length-8;k=buf.indexOf(0x45,k+1)){if(buf[k+1]===0x78&&buf[k+2]===0x69&&buf[k+3]===0x66&&buf[k+4]===0&&buf[k+5]===0&&((buf[k+6]===0x49&&buf[k+7]===0x49)||(buf[k+6]===0x4d&&buf[k+7]===0x4d))){i=k+6;break}}
+if(i<0)return'';const dv=new DataView(buf.buffer,buf.byteOffset+i),le=buf[i]===0x49,u16=o=>dv.getUint16(o,le),u32=o=>dv.getUint32(o,le);
+const tag=(ifd,t)=>{const n=u16(ifd);for(let j=0;j<n&&j<500;j++){const e=ifd+2+j*12;if(u16(e)===t)return e}return-1};
+const str=e=>{const c=u32(e+4),o=c>4?u32(e+8):e+8;let s='';for(let j=0;j<c-1&&j<40&&o+j<dv.byteLength;j++)s+=String.fromCharCode(dv.getUint8(o+j));return s};
+const ifd0=u32(4);let s='';const ex=tag(ifd0,0x8769);if(ex>=0){const e=tag(u32(ex+8),0x9003);if(e>=0)s=str(e)}if(!s){const e=tag(ifd0,0x0132);if(e>=0)s=str(e)}
+const m=/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2})/.exec(s);return m&&m[1]!=='0000'?m[1]+'-'+m[2]+'-'+m[3]+' '+m[4]+':'+m[5]:''}catch(e){return''}}
+const withTaken=(o,t)=>t?{...o,taken:t}:o;
+const ptimes=s=>{const ts=[...new Set((s.photos||[]).map(p=>p&&p.taken&&String(p.taken).slice(11,16)).filter(Boolean))].sort().slice(0,4);
+return ts.length?`<span class="ptimes">${ts.map(t=>`<button type="button" class="chip" data-ptime="${esc(t)}" aria-pressed="${s.creneau===t}" title="Heure de prise de vue de la photo de repérage">Heure de la photo ${esc(t)}</button>`).join('')}</span>`:''};
+async function uploadPhoto(file,s){const taken=await readTaken(file);const {b}=await shrink(file,1600,.82);
+if(sb&&user&&navigator.onLine){try{const path=await putPhoto(b,s);preview.set(path,URL.createObjectURL(b));return withTaken({path},taken)}catch(e){}}
+const key=uid4();await idbDo('readwrite',o=>o.put(b,key));const {cv}=await shrink(file,480,.7);st('Photo gardée sur cet appareil, envoi au retour du réseau');return withTaken({pending:key,data:cv.toDataURL('image/jpeg',.7)},taken)}
 async function uploadPending(s){if(!(s.photos||[]).some(p=>p&&p.pending))return;busyIds.add(s.id);try{const done={};
-for(const p of s.photos){if(p&&p.pending){const blob=await idbDo('readonly',o=>o.get(p.pending));if(blob){const path=await putPhoto(blob,s);preview.set(path,URL.createObjectURL(blob));done[p.pending]={path};await idbDo('readwrite',o=>o.delete(p.pending))}else done[p.pending]=null}}
+for(const p of s.photos){if(p&&p.pending){const blob=await idbDo('readonly',o=>o.get(p.pending));if(blob){const path=await putPhoto(blob,s);preview.set(path,URL.createObjectURL(blob));done[p.pending]=withTaken({path},p.taken);await idbDo('readwrite',o=>o.delete(p.pending))}else done[p.pending]=null}}
 const fix=o=>{if(o)o.photos=(o.photos||[]).map(p=>p&&p.pending&&p.pending in done?done[p.pending]:p).filter(Boolean)};fix(s);const cur=shots.get(s.id);if(cur&&cur!==s)fix(cur);saveCache()}finally{busyIds.delete(s.id)}}
 function removePhotos(){/* volontairement vide : une photo peut être partagée par des plans dupliqués, le ménage se fait par script */}
 const newId=()=>uid4();
@@ -818,6 +831,7 @@ $('#sunMi').onclick=()=>{closeMenu();openSun()};
 // ---------- Photos à trier : import en vrac par dossier, puis attribution aux plans ----------
 // Chaque photo importée est une ligne "kind: inbox" de la table shots : elle profite du même moteur
 // de synchro fiable (fusion, corbeille, hors connexion) sans rien changer à la base.
+L.addEventListener('click',e=>{const b=e.target.closest('[data-ptime]');if(!b)return;e.preventDefault();const c=b.closest('.card'),s=c&&shots.get(c.dataset.id);if(!s)return;s.creneau=b.dataset.ptime;save(s.id,1);render();st('Créneau : '+s.creneau)});
 const ibSel=new Set(),ibUp=new Map();let ibTotal=0,ibDone=0,ibQueue=[],ibRunning=0,sheetMode=null,sheetFor=null,sheetQ='',assignUndo=null,toastT=0;
 const inboxAll=()=>[...shots.values()].filter(s=>pid(s)===ui.proj&&s.kind==='inbox');
 const ibTodo=()=>inboxAll().filter(s=>!(s.assigned||[]).length).sort((a,b)=>(a.added||0)-(b.added||0));
