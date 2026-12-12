@@ -1,6 +1,6 @@
 // Service worker : garde l'app en cache pour qu'elle s'ouvre même sans réseau (plateau, campagne).
 // VERSION est remplacée automatiquement à chaque mise en ligne (deploy_shotlist.py).
-const VERSION = 'shotlist-20261209-1529';
+const VERSION = 'shotlist-20261212-1500';
 const PHOTOS = 'shotlist-photos';
 const ASSETS = [
   './',

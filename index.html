@@ -128,6 +128,41 @@ details.scn:not([open]){padding-bottom:4px}
 .grip:active{cursor:grabbing}
 .card.dragging{box-shadow:0 18px 44px rgba(0,0,0,.28);transform:rotate(1deg) scale(1.02);opacity:.96}
 .ph{border:2px dashed var(--acc);border-radius:18px;min-height:60px}
+.inbox{margin-top:10px}
+.ibhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin:8px 0 14px}.ibhead h2{margin:0;font-size:30px}.ibhead span{color:var(--mute);font-size:14px}
+.ibact{display:flex;gap:8px;flex-wrap:wrap}.ibact label{display:inline-flex;align-items:center;cursor:pointer}
+.ibprog{background:var(--card);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:14px}.ibprog i{display:block;height:6px;border-radius:3px;background:var(--panel);margin-top:8px;overflow:hidden}.ibprog i::after{content:"";display:block;height:100%;width:var(--p);background:var(--acc);transition:width .3s}
+.ibtools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}.ibtools span{font-size:14px;color:var(--mute)}
+.ibgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.ibgrid.sm{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}
+@media(max-width:600px){.ibgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
+.ibt{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--panel)}
+.ibsel{display:block;width:100%;height:100%;border:0;padding:0;background:none;cursor:pointer}.ibsel:disabled{cursor:default}
+.ibsel img,.ibph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .15s,border-radius .15s}
+.ibsel:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.ibc{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.25);color:transparent;display:grid;place-items:center;font-weight:800;font-size:15px;pointer-events:none}
+.ibt.on{background:light-dark(#dfe9e7,#1e3331)}.ibt.on .ibsel img{transform:scale(.88);border-radius:10px}.ibt.on .ibc{background:var(--acc);border-color:var(--acc);color:#fff}
+.ibt.wait{opacity:.72}
+.ibph{display:block;width:100%;height:100%}
+.ibs{position:absolute;left:6px;bottom:6px;right:6px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;border-radius:8px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.ibz{position:absolute;left:6px;top:6px;width:32px;height:32px;border:0;border-radius:10px;background:rgba(0,0,0,.45);color:#fff;cursor:zoom-in;font-size:16px;line-height:1}
+.ibdrop{border:2px dashed var(--line);border-radius:20px;padding:36px 20px;text-align:center;display:grid;gap:6px;color:var(--mute)}.ibdrop b{color:var(--ink);font-size:18px}
+body.dropping #list{outline:3px dashed var(--acc);outline-offset:6px;border-radius:20px}
+.ibdone{margin-top:22px}.ibdone summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}.ibdone p{color:var(--mute);font-size:14px;margin:0 0 10px}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:14;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border-radius:22px;padding:8px 8px 8px 16px;box-shadow:0 12px 40px rgba(0,0,0,.25);max-width:calc(100vw - 20px)}
+.selbar[hidden]{display:none}
+@media(max-width:700px){.selbar{bottom:calc(84px + env(safe-area-inset-bottom));left:10px;right:10px;transform:none;justify-content:center;padding:10px}.selbar b{width:100%;text-align:center}}
+.sheet{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
+.shbox{background:var(--bg);width:min(640px,100%);max-height:86vh;overflow:auto;border-radius:24px 24px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px;align-content:start}
+@media(min-width:701px){.sheet{align-items:center}.shbox{border-radius:24px}}
+.shhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.shhead h3{margin:0;font-size:20px}
+.shlist{display:grid;gap:6px}.shg{margin:10px 0 2px;font-size:13px;font-weight:700;color:var(--mute)}
+.shrow{display:flex;gap:12px;align-items:center;text-align:left;border:0;background:var(--card);border-radius:14px;padding:8px;min-height:56px;cursor:pointer;width:100%}
+.shrow small{display:block;color:var(--mute);font-size:12px}
+.shth{flex:none;width:56px;height:42px;border-radius:8px;overflow:hidden;background:var(--panel);display:grid;place-items:center}.shth img{width:100%;height:100%;object-fit:cover}
+.shform{display:grid;gap:10px}.shform p{margin:0;color:var(--mute);font-size:14px}
+[data-view=photos] em{font-style:normal;background:var(--acc);color:var(--on-acc);border-radius:999px;padding:0 7px;font-size:12px;margin-left:4px}
+.addib{width:auto;padding:0 12px}
+.thumb .seg button{font-size:13px;padding:8px 2px}
 .trash{background:var(--card);border-radius:20px;padding:6px 16px 14px;margin:14px 0 20px;box-shadow:0 0 0 2px var(--acc)}
 .trash-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.trash-h h2{margin:10px 0}
 .trash p{color:var(--mute);margin:0 0 10px}
@@ -300,7 +335,7 @@ details.ck{border:0;border-radius:18px;background:var(--card);box-shadow:0 1px 2
 </div></header>
 <nav class="bar"><div class="wrap">
   <div class="tabs" id="tabs" role="tablist" aria-label="Vidéos"></div>
-  <div class="seg" id="views" role="group" aria-label="Affichage"><button data-view="scenes">Scènes</button><button data-view="resume">Plans résumés</button><button data-view="detail">Plans détaillés</button></div>
+  <div class="seg" id="views" role="group" aria-label="Affichage"><button data-view="scenes">Scènes</button><button data-view="resume">Plans résumés</button><button data-view="detail">Plans détaillés</button><button data-view="photos">Photos</button></div>
   <div class="seg" id="lay" role="group" aria-label="Disposition des plans résumés"><button data-lay="list">Liste</button><button data-lay="grid">Icônes</button></div>
   <span class="sp"></span>
   <button class="btn" id="addShot" data-addshot="1">+ Plan</button>
@@ -310,8 +345,10 @@ details.ck{border:0;border-radius:18px;background:var(--card);box-shadow:0 1px 2
   <p class="note">Les photos de repérage sont réduites à 1600 px avant envoi. Les mots-clés sous les vignettes sont tirés automatiquement de l'action.</p>
 </div></main>
 <div id="lb" role="dialog" aria-label="Photo de repérage"><img alt=""></div>
+<div class="selbar" id="selbar" hidden></div>
+<div class="sheet" id="sheet" hidden></div>
 <div class="toast" id="toast" hidden role="status"><span id="toastTxt"></span><button type="button" id="undoBtn">Annuler</button></div>
-<div class="thumb" aria-label="Actions rapides"><div class="seg" role="group" aria-label="Affichage"><button data-view="scenes">Scènes</button><button data-view="resume">Résumés</button><button data-view="detail">Détaillés</button></div><button class="btn" data-addshot="1">+ Plan</button></div>
+<div class="thumb" aria-label="Actions rapides"><div class="seg" role="group" aria-label="Affichage"><button data-view="scenes">Scènes</button><button data-view="resume">Résumés</button><button data-view="detail">Détails</button><button data-view="photos">Photos</button></div><button class="btn" data-addshot="1">+ Plan</button></div>
 <datalist id="dl-creneau"><option>Lever du soleil</option><option>Matin</option><option>Midi</option><option>Après-midi</option><option>Golden hour</option><option>Coucher du soleil</option><option>Heure bleue</option><option>Nuit</option></datalist>
 <datalist id="dl-lieu"></datalist><datalist id="dl-video"></datalist><datalist id="dl-scene"></datalist>
 </div>
@@ -340,7 +377,7 @@ const openCards=new Set();const keep=()=>lsSet('va-ui',ui);
 let stT=0;const st=t=>{const el=$('#st');if(!el)return;const busy=/…$/.test(t),err=/Échec|perdue|injoignables|plein|refusée|annulé|non envoyée/.test(t),off=/Hors connexion|appareil uniquement/.test(t),quiet=busy||/^(Enregistré|À jour)$/.test(t);el.dataset.state=err?'err':off?'off':busy?'busy':'ok';el.title=t;el.textContent=quiet?'':t;clearTimeout(stT);if(!quiet&&!err&&!off)stT=setTimeout(()=>{el.textContent=''},4000)};
 const pid=s=>s.projet||LEGACY;
 const cur=()=>projets.get(ui.proj)||null;
-const projShots=()=>[...shots.values()].filter(s=>pid(s)===ui.proj);
+const projShots=()=>[...shots.values()].filter(s=>pid(s)===ui.proj&&s.kind!=='inbox');
 const inVid=s=>ui.vid==='all'||(ui.vid==='__none'?!s.video:s.video===ui.vid);
 const vDone=name=>!!cur()?.videos?.[name]?.done;
 const VALEURS=["Plan d'ensemble",'Plan large','Plan moyen','Plan américain','Plan rapproché','Gros plan','Très gros plan','Détail'];
@@ -390,7 +427,7 @@ ${s.sugg?'<span class="sugg">Suggestion : à adapter ou supprimer</span>':''}
 </div>
 <div class="refs"><span class="lab">Photos de repérage</span>
 ${(s.photos||[]).map((p,i)=>{const src=imgSrc(p);return src?`<div class="pw"><button class="th" data-zoom="${i}" aria-label="Agrandir"><img src="${esc(src)}" alt="" loading="lazy"></button><button class="rm" data-rm="${i}" aria-label="Retirer la photo">×</button></div>`:''}).join('')}
-<label class="add">${touch?'Galerie':'+ Photo'}<input type="file" accept="image/*,.heic,.heif" multiple hidden></label>${touch?'<label class="add">Appareil photo<input type="file" accept="image/*" capture="environment" hidden></label>':''}
+${ibTodo().some(ibReady)?`<button type="button" class="add addib" data-frominbox="1">Photos à trier (${ibTodo().filter(ibReady).length})</button>`:''}<label class="add">${touch?'Galerie':'+ Photo'}<input type="file" accept="image/*,.heic,.heif" multiple hidden></label>${touch?'<label class="add">Appareil photo<input type="file" accept="image/*" capture="environment" hidden></label>':''}
 </div></div>
 <footer>${ui.view==='resume'?'<button class="ghost" data-act="close">Replier</button>':''}<button class="ghost" data-act="dup">Dupliquer</button><button class="ghost danger" data-act="del">Supprimer</button></footer>
 </article>`;
@@ -429,6 +466,8 @@ fixProj();renderPbar();const p=cur();$('#pname').textContent=p?p.name:'Shotlist'
 if(!p){$('#tabs').innerHTML='';$('#list').innerHTML=`<div class="empty">${loaded?'Aucun dossier de tournage. Crée le premier avec « + Dossier » en haut.':'Chargement des dossiers…'}</div>`;return}
 meters();$('#grp').value=ui.grp;$('#hide').checked=ui.hide;
 document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===ui.view));
+{const nb=ibTodo().length;document.querySelectorAll('[data-view=photos]').forEach(b=>b.innerHTML='Photos'+(nb?' <em>'+nb+'</em>':''))}
+if(ui.view==='photos'){$('#lay').hidden=true;$('#list').innerHTML=inboxHtml();pendingRender=false;if(needSign.size)setTimeout(signBatch,0);renderSelbar();return}
 $('#lay').hidden=ui.view!=='resume';document.querySelectorAll('[data-lay]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lay===ui.layout));
 const xs=projShots().filter(inVid).filter(s=>!(ui.hide&&s.done)).sort((a,b)=>(+a.n||0)-(+b.n||0));
 const one=ui.vid!=='all'&&ui.vid!=='__none';
@@ -447,8 +486,8 @@ const keys=[...html.matchAll(/data-sc="([^"]*)"/g)].map(m=>m[1].replace(/&amp;/g
 const allClosed=keys.length&&keys.every(k=>ui.closed.includes(k));
 const fold=ui.grp==='video'&&ui.view!=='scenes'&&keys.length>1?`<div class="foldbar"><button type="button" class="ghost" data-foldall="${allClosed?'open':'close'}">${allClosed?'Déplier toutes les scènes':'Replier toutes les scènes'}</button>${allClosed&&ui.view==='resume'&&!ui.hide?'<span>Glisse une scène par sa poignée pour changer l’ordre</span>':''}</div>`:'';
 const tr=trashOpen?[...trash.values()].filter(t=>pid(t)===ui.proj).sort((x,y)=>(y.deleted_at||0)-(x.deleted_at||0)):[];
-const trashHtml=trashOpen?`<div class="trash"><div class="trash-h"><h2>Corbeille</h2><button type="button" class="ghost" data-trashclose="1">Fermer</button></div><p>Les plans supprimés de ce dossier restent ici. Rien n’est effacé définitivement depuis l’appli.</p>${tr.length?tr.map(t=>`<div class="trow"><div><b>Plan ${esc(t.n)}</b> · ${esc(t.video||'Sans vidéo')} › ${esc(t.scene||'Sans scène')}<br><span>${esc((t.action||'Sans action').slice(0,90))} · supprimé le ${new Date(t.deleted_at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div><button type="button" class="btn" data-restore="${esc(t.id)}">Restaurer</button></div>`).join(''):'<p>La corbeille est vide.</p>'}</div>`:'';
-$('#list').innerHTML=trashHtml+vbar+fold+html;pendingRender=false;if(needSign.size)setTimeout(signBatch,0);
+const trashHtml=trashOpen?`<div class="trash"><div class="trash-h"><h2>Corbeille</h2><button type="button" class="ghost" data-trashclose="1">Fermer</button></div><p>Les plans supprimés de ce dossier restent ici. Rien n’est effacé définitivement depuis l’appli.</p>${tr.length?tr.map(t=>`<div class="trow"><div>${t.kind==='inbox'?`<b>Photo à trier</b> · ${esc(t.name||'')}`:`<b>Plan ${esc(t.n)}</b> · ${esc(t.video||'Sans vidéo')} › ${esc(t.scene||'Sans scène')}`}<br><span>${esc((t.action||'Sans action').slice(0,90))} · supprimé le ${new Date(t.deleted_at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div><button type="button" class="btn" data-restore="${esc(t.id)}">Restaurer</button></div>`).join(''):'<p>La corbeille est vide.</p>'}</div>`:'';
+$('#list').innerHTML=trashHtml+vbar+fold+html;pendingRender=false;renderSelbar();if(needSign.size)setTimeout(signBatch,0);
 if(fid&&ff){const el=document.querySelector(`.card[data-id="${CSS.escape(fid)}"] [data-f="${ff}"]`);if(el)el.focus({preventScroll:true})}}
 const typing=()=>{const a=document.activeElement;return a&&a.closest('#list')&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox'};
 const soon=()=>{if(typing())pendingRender=true;else render()};
@@ -567,6 +606,7 @@ const ab=e.target.closest('.addin');if(ab){addShot(ab.dataset.v,ab.dataset.s);re
 const c=e.target.closest('.card');if(!c)return;const s=shots.get(c.dataset.id);if(!s)return;const b=e.target.closest('button');if(!b)return;
 if(b.dataset.ctx){ctxOpen.add(s.id);render();const i=document.querySelector(`.card[data-id="${CSS.escape(s.id)}"] [data-f="video"]`);if(i)i.focus();return}
 if(b.dataset.done){s.done=!s.done;save(s.id,1);render();return}
+if(b.dataset.frominbox){ibSel.clear();openSheet('pick',s.id);return}
 if(b.dataset.chipopen){const k=s.id+'|'+b.dataset.chipopen;chipOpen.has(k)?chipOpen.delete(k):chipOpen.add(k);render();return}
 if(b.dataset.chip){const f=b.dataset.chip,k=s.id+'|'+f,same=s[f]===b.dataset.v;s[f]=same?'':b.dataset.v;otherOpen.delete(k);if(!same)chipOpen.delete(k);s.sugg=false;save(s.id);render();return}
 if(b.dataset.chipother){const f=b.dataset.chipother;otherOpen.add(s.id+'|'+f);render();const i=document.querySelector(`.card[data-id="${CSS.escape(s.id)}"] .chipf input[data-f="${f}"]`);if(i)i.focus();return}
@@ -633,9 +673,9 @@ $('#copy').onclick=async()=>{const t=(cur()?.name||'Shotlist')+'\n\n'+sorted().m
 $('#csv').onclick=async()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const rows=[COLS.map(c=>q(c[1])).join(';'),...sorted().map(s=>COLS.map(([k])=>q(val(s,k))).join(';'))];const fn='shotlist-'+String(cur()?.name||'tournage').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.csv';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([String.fromCharCode(0xFEFF)+rows.join('\n')],{type:'text/csv;charset=utf-8'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);st('CSV téléchargé')};
 
 function commitUndo(){if(!undo)return;clearTimeout(undo.t);const u=undo;undo=null;for(const s of u.shots)save(s.id,1);if(u.prj)savePrj(u.prj);$('#toast').hidden=true}
-function softDelete(list,label,vidKey){commitUndo();const p=cur();let prev=null;for(const s of list)shots.delete(s.id);if(vidKey&&p&&p.videos&&Object.prototype.hasOwnProperty.call(p.videos,vidKey)){prev={...p.videos};const v={...p.videos};delete v[vidKey];p.videos=v}
+function softDelete(list,label,vidKey){commitUndo();assignUndo=null;const p=cur();let prev=null;for(const s of list)shots.delete(s.id);if(vidKey&&p&&p.videos&&Object.prototype.hasOwnProperty.call(p.videos,vidKey)){prev={...p.videos};const v={...p.videos};delete v[vidKey];p.videos=v}
 undo={shots:list.map(s=>JSON.parse(JSON.stringify(s))),prj:prev?p.id:null,prev,t:setTimeout(commitUndo,6000)};render();$('#toastTxt').textContent=label;$('#toast').hidden=false}
-$('#undoBtn').onclick=()=>{if(!undo)return;clearTimeout(undo.t);const u=undo;undo=null;for(const s of u.shots)shots.set(s.id,s);if(u.prev){const p=projets.get(u.prj);if(p)p.videos=u.prev}$('#toast').hidden=true;render()};
+$('#undoBtn').onclick=()=>{if(assignUndo&&!undo){undoAssign();return}if(!undo)return;clearTimeout(undo.t);const u=undo;undo=null;for(const s of u.shots)shots.set(s.id,s);if(u.prev){const p=projets.get(u.prj);if(p)p.videos=u.prev}$('#toast').hidden=true;render()};
 addEventListener('pagehide',commitUndo);document.addEventListener('visibilitychange',()=>{if(document.hidden)commitUndo()});
 const menu=$('#menu'),menuBtn=$('#menuBtn');
 const closeMenu=()=>{menu.hidden=true;menuBtn.setAttribute('aria-expanded','false')};
@@ -654,6 +694,79 @@ function applyTheme(){const t=ui.theme||'auto';if(t==='auto'){if(vt)root.setAttr
 const b=$('#themeBtn');b.innerHTML=ICON[t];b.setAttribute('aria-label',TNAME[t]+', toucher pour changer');b.title=TNAME[t];document.querySelectorAll('[data-tset]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tset===t))}
 new MutationObserver(()=>{const v=root.getAttribute('data-theme');const t=ui.theme||'auto';if(t==='auto'){vt=v;return}if(v!==t){vt=v;root.setAttribute('data-theme',t)}}).observe(root,{attributes:true,attributeFilter:['data-theme']});
 $('#themeBtn').onclick=()=>{const order=['auto','light','dark'];ui.theme=order[(order.indexOf(ui.theme||'auto')+1)%3];keep();applyTheme();st(TNAME[ui.theme])};
+// ---------- Photos à trier : import en vrac par dossier, puis attribution aux plans ----------
+// Chaque photo importée est une ligne "kind: inbox" de la table shots : elle profite du même moteur
+// de synchro fiable (fusion, corbeille, hors connexion) sans rien changer à la base.
+const ibSel=new Set(),ibUp=new Map();let ibTotal=0,ibDone=0,ibQueue=[],ibRunning=0,sheetMode=null,sheetFor=null,sheetQ='',assignUndo=null,toastT=0;
+const inboxAll=()=>[...shots.values()].filter(s=>pid(s)===ui.proj&&s.kind==='inbox');
+const ibTodo=()=>inboxAll().filter(s=>!(s.assigned||[]).length).sort((a,b)=>(a.added||0)-(b.added||0));
+const ibDoneList=()=>inboxAll().filter(s=>(s.assigned||[]).length).sort((a,b)=>(b.added||0)-(a.added||0));
+const ibPhoto=it=>(it.photos||[])[0];
+const ibReady=it=>{const p=ibPhoto(it);return !!(p&&p.path)};
+function ibTile(it){const p=ibPhoto(it),src=imgSrc(p),on=ibSel.has(it.id),ready=ibReady(it);
+const tag=(it.assigned||[]).map(id=>shots.get(id)).filter(Boolean).map(s=>'Plan '+s.n).join(', ');
+return`<div class="ibt${on?' on':''}${ready?'':' wait'}"><button type="button" class="ibsel" data-ib="${esc(it.id)}" aria-pressed="${on}" aria-label="${on?'Désélectionner':'Sélectionner'} ${esc(it.name||'la photo')}"${ready?'':' disabled'}>${src?`<img src="${esc(src)}" alt="" loading="lazy">`:'<b>…</b>'}<span class="ibc" aria-hidden="true">✓</span></button>${ready?'':'<span class="ibs">Envoi en attente</span>'}${tag?`<span class="ibs">${esc(tag)}</span>`:''}${src?`<button type="button" class="ibz" data-ibzoom="${esc(it.id)}" aria-label="Agrandir la photo">⤢</button>`:''}</div>`}
+function inboxHtml(){const todo=ibTodo(),done=ibDoneList(),ups=[...ibUp.values()],ready=todo.filter(ibReady);
+const imp=`<label class="btn">Importer des photos<input type="file" accept="image/*,.heic,.heif" multiple hidden data-bulk="1"></label>${touch?'<label class="ghost camb">Appareil photo<input type="file" accept="image/*" capture="environment" hidden data-bulk="1"></label>':''}`;
+const prog=ibTotal?`<div class="ibprog"><span>Envoi des photos : ${ibDone} / ${ibTotal}. Tu peux continuer à travailler pendant l’envoi.</span><i style="--p:${Math.round(ibDone/ibTotal*100)}%"></i></div>`:'';
+const allOn=ready.length&&ready.every(t=>ibSel.has(t.id));
+const tools=ready.length?`<div class="ibtools"><button type="button" class="ghost" data-selall="1">${allOn?'Tout désélectionner':'Tout sélectionner'}</button><span>Touche les photos pour les sélectionner, puis choisis une action en bas de l’écran.</span></div>`:'';
+const empty=!todo.length&&!ups.length?`<div class="ibdrop"><b>Aucune photo à trier</b><span>Importe d’un coup toutes tes photos de repérage (sélection multiple dans ta galerie), puis attribue-les à tes plans.${touch?'':' Tu peux aussi les glisser-déposer ici.'}</span></div>`:'';
+return`<section class="inbox" id="inbox"><div class="ibhead"><div><h2>Photos à trier</h2><span>${plural(todo.length,'photo')} en attente · ${esc(cur().name)}</span></div><div class="ibact">${imp}</div></div>${prog}${tools}${empty}<div class="ibgrid">${ups.map(u=>`<div class="ibt wait"><span class="ibph">${u.url?`<img src="${esc(u.url)}" alt="">`:'<b>…</b>'}</span><span class="ibs">Envoi…</span></div>`).join('')}${todo.map(ibTile).join('')}</div>${done.length?`<details class="ibdone"><summary>Déjà attribuées (${done.length})</summary><p>Tu peux les sélectionner pour les attribuer à un autre plan.</p><div class="ibgrid">${done.map(ibTile).join('')}</div></details>`:''}</section>`}
+function renderSelbar(){const b=$('#selbar'),n=[...ibSel].filter(id=>shots.has(id)).length;if(ui.view!=='photos'||!n||sheetMode){b.hidden=true;return}
+b.hidden=false;b.innerHTML=`<b>${plural(n,'photo')} sélectionnée${n>1?'s':''}</b><button type="button" class="btn" data-assign="1">Attribuer à un plan</button><button type="button" class="ghost" data-newplans="1">Créer ${n>1?n+' plans':'un plan'}</button><button type="button" class="ghost danger" data-ibdel="1">Supprimer</button><button type="button" class="ghost" data-selnone="1" aria-label="Annuler la sélection">✕</button>`}
+function showToast(text){$('#toastTxt').textContent=text;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{if(!undo){$('#toast').hidden=true;assignUndo=null}},6000)}
+function openSheet(mode,forId){sheetMode=mode;sheetFor=forId||null;sheetQ='';renderSheet();$('#sheet').hidden=false;renderSelbar();const i=$('#sheetQ')||$('#npVideo');if(i&&!touch)i.focus()}
+function closeSheet(){sheetMode=null;$('#sheet').hidden=true;renderSelbar()}
+function sheetList(){const q=sheetQ.toLowerCase().trim();const ps=projShots().filter(s=>!q||[s.n,s.video,s.scene,s.action,s.lieu].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(a.video).localeCompare(String(b.video),'fr')||(+a.n||0)-(+b.n||0));
+const g=new Map();for(const s of ps){const k=(s.video||'Sans vidéo')+' › '+(s.scene||'Sans scène');if(!g.has(k))g.set(k,[]);g.get(k).push(s)}
+return[...g].map(([k,a])=>`<p class="shg">${esc(k)}</p>${a.map(s=>{const ph=firstPhoto(s),np=(s.photos||[]).length;return`<button type="button" class="shrow" data-target="${esc(s.id)}"><span class="shth">${ph?`<img src="${esc(ph[0])}" alt="">`:`<b>${esc(s.n)}</b>`}</span><span><b>Plan ${esc(s.n)}</b> ${esc(label(s))}<small>${np?plural(np,'photo'):'Aucune photo'}</small></span></button>`}).join('')}`).join('')||'<p class="shg">Aucun plan trouvé.</p>'}
+function renderSheet(){const sh=$('#sheet');if(!sheetMode){sh.hidden=true;return}const n=ibSel.size,x='<button type="button" class="ghost" data-shclose="1" aria-label="Fermer">✕</button>';
+if(sheetMode==='assign')sh.innerHTML=`<div class="shbox" role="dialog" aria-modal="true" aria-label="Attribuer des photos"><div class="shhead"><h3>Attribuer ${plural(n,'photo')} à…</h3>${x}</div><input id="sheetQ" placeholder="Chercher : numéro, scène, mot de l’action…" value="${esc(sheetQ)}" autocomplete="off"><div class="shlist" id="shlist">${sheetList()}</div></div>`;
+else if(sheetMode==='new'){const vids=[...vNames()].sort((a,b)=>a.localeCompare(b,'fr')),dv=ui.vid!=='all'&&ui.vid!=='__none'?ui.vid:(vids[0]||'');
+sh.innerHTML=`<div class="shbox" role="dialog" aria-modal="true" aria-label="Créer des plans"><div class="shhead"><h3>Créer ${n>1?n+' plans':'un plan'} à partir des photos</h3>${x}</div><form id="npForm" class="shform"><label class="f"><span>Vidéo</span><input id="npVideo" list="dl-video" value="${esc(dv)}" required autocomplete="off"></label><label class="f"><span>Scène (facultatif)</span><input id="npScene" list="dl-scene" autocomplete="off"></label><p>Chaque photo devient un plan, numéroté à la suite des plans existants. Tu complèteras l’action et la technique ensuite.</p><button class="btn" type="submit">Créer ${n>1?n+' plans':'le plan'}</button></form></div>`}
+else if(sheetMode==='pick'){const s=shots.get(sheetFor),items=ibTodo().concat(ibDoneList()).filter(ibReady);
+sh.innerHTML=`<div class="shbox" role="dialog" aria-modal="true" aria-label="Choisir des photos"><div class="shhead"><h3>Photos à trier pour le plan ${esc(s?s.n:'')}</h3>${x}</div>${items.length?`<div class="ibgrid sm">${items.map(ibTile).join('')}</div><button type="button" class="btn" data-pickok="1"${n?'':' disabled'}>${n?'Ajouter '+plural(n,'photo')+' au plan':'Touche les photos à ajouter'}</button>`:'<p class="shg">Aucune photo à trier dans ce dossier. Importe-les depuis l’affichage Photos.</p>'}</div>`}
+if(needSign.size)setTimeout(signBatch,0)}
+function assignTo(targetId){const t=shots.get(targetId);if(!t)return;const items=[...ibSel].map(id=>shots.get(id)).filter(it=>it&&it.kind==='inbox'&&ibReady(it));if(!items.length)return;
+const keys=new Set((t.photos||[]).map(photoKey)),added=[];
+for(const it of items){const p=ibPhoto(it);if(!keys.has(photoKey(p))){added.push(clone(p));keys.add(photoKey(p))}it.assigned=[...new Set([...(it.assigned||[]),t.id])];save(it.id)}
+t.photos=[...(t.photos||[]),...added];t.sugg=false;save(t.id,1);ibSel.clear();closeSheet();render();
+assignUndo={target:t.id,keys:added.map(photoKey),items:items.map(i=>i.id)};const k=items.length;showToast(plural(k,'photo')+(k>1?' ajoutées':' ajoutée')+' au plan '+t.n+(t.video?' · '+t.video:''))}
+function undoAssign(){const u=assignUndo;assignUndo=null;if(!u)return;const t=shots.get(u.target);if(t){t.photos=(t.photos||[]).filter(p=>!u.keys.includes(photoKey(p)));save(t.id,1)}
+for(const id of u.items){const it=shots.get(id);if(it){it.assigned=(it.assigned||[]).filter(x=>x!==u.target);save(id)}}$('#toast').hidden=true;render()}
+function createPlans(video,scene){const items=[...ibSel].map(id=>shots.get(id)).filter(it=>it&&it.kind==='inbox'&&ibReady(it)).sort((a,b)=>(a.added||0)-(b.added||0));if(!items.length||!video)return;
+const p=cur();if(p&&!vNames().has(video)){p.videos={...(p.videos||{}),[video]:{done:false,created:Date.now()}};savePrj(p.id)}
+let n=nextN(video);const liv=guessLiv(video),made=[];
+for(const it of items){const id=newId();const s={...blank(video),id,n:n++,liv,scene:scene||'',photos:[clone(ibPhoto(it))]};shots.set(id,s);save(id);made.push(id);it.assigned=[...new Set([...(it.assigned||[]),id])];save(it.id)}
+ibSel.clear();closeSheet();ui.vid=video;ui.view='resume';keep();assignUndo=null;render();showToast(plural(made.length,'plan')+(made.length>1?' créés':' créé')+' dans '+video+(scene?' › '+scene:''))}
+function bulkImport(files){const list=[...(files||[])].filter(f=>/^image\//.test(f.type||'')||isHeic(f));if(!list.length||!cur())return;
+if(ui.view!=='photos'){ui.view='photos';keep()}const proj=ui.proj;ibTotal+=list.length;
+for(const f of list){const key=uid4();ibUp.set(key,{name:f.name,url:isHeic(f)?'':URL.createObjectURL(f)});ibQueue.push({key,f,proj})}render();ibPump()}
+function ibPump(){while(ibRunning<3&&ibQueue.length){const job=ibQueue.shift();ibRunning++;ibOne(job).finally(()=>{ibRunning--;ibDone++;if(!ibQueue.length&&!ibRunning){const t=ibTotal;ibTotal=0;ibDone=0;st(plural(t,'photo')+' importée'+(t>1?'s':''))}soon();ibPump()})}}
+async function ibOne({key,f,proj}){const id=newId();try{const p=await uploadPhoto(f,{id});shots.set(id,{id,projet:proj,kind:'inbox',name:f.name||'photo',added:Date.now(),photos:[p]});save(id)}
+catch(e){st('Photo non importée : '+(f.name||'format illisible'))}finally{const u=ibUp.get(key);if(u&&u.url)setTimeout(()=>URL.revokeObjectURL(u.url),5000);ibUp.delete(key)}}
+L.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.bulk){bulkImport(t.files);t.value=''}});
+L.addEventListener('click',e=>{const z=e.target.closest('[data-ibzoom]');if(z){const it=shots.get(z.dataset.ibzoom);if(it){$('#lb img').src=imgSrc(ibPhoto(it));$('#lb').classList.add('on')}return}
+const t=e.target.closest('[data-ib]');if(t&&L.contains(t)){const id=t.dataset.ib;ibSel.has(id)?ibSel.delete(id):ibSel.add(id);render();return}
+if(e.target.closest('[data-selall]')){const r=ibTodo().filter(ibReady);const all=r.length&&r.every(x=>ibSel.has(x.id));r.forEach(x=>all?ibSel.delete(x.id):ibSel.add(x.id));render()}});
+$('#selbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.assign)openSheet('assign');else if(b.dataset.newplans)openSheet('new');
+else if(b.dataset.ibdel){const items=[...ibSel].map(id=>shots.get(id)).filter(Boolean);ibSel.clear();if(items.length)softDelete(items,plural(items.length,'photo')+(items.length>1?' supprimées':' supprimée'))}
+else if(b.dataset.selnone){ibSel.clear();render()}});
+$('#sheet').addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.closest('[data-shclose]')){if(sheetMode==='pick')ibSel.clear();closeSheet();render();return}
+const tg=e.target.closest('[data-target]');if(tg){assignTo(tg.dataset.target);return}
+const t=e.target.closest('[data-ib]');if(t){const id=t.dataset.ib;ibSel.has(id)?ibSel.delete(id):ibSel.add(id);renderSheet();return}
+const z=e.target.closest('[data-ibzoom]');if(z){const it=shots.get(z.dataset.ibzoom);if(it){$('#lb img').src=imgSrc(ibPhoto(it));$('#lb').classList.add('on')}return}
+if(e.target.closest('[data-pickok]'))assignTo(sheetFor)});
+$('#sheet').addEventListener('input',e=>{if(e.target.id!=='sheetQ')return;sheetQ=e.target.value;$('#shlist').innerHTML=sheetList();if(needSign.size)setTimeout(signBatch,0)});
+$('#sheet').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='npForm')createPlans(($('#npVideo').value||'').trim(),($('#npScene').value||'').trim())});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetMode){if(sheetMode==='pick')ibSel.clear();closeSheet();render()}});
+let dragDepth=0;const hasFiles=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
+document.addEventListener('dragenter',e=>{if(!hasFiles(e)||!user||!cur())return;e.preventDefault();dragDepth++;document.body.classList.add('dropping')});
+document.addEventListener('dragover',e=>{if(hasFiles(e)&&user&&cur())e.preventDefault()});
+document.addEventListener('dragleave',e=>{if(!hasFiles(e))return;dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)document.body.classList.remove('dropping')});
+document.addEventListener('drop',e=>{if(!hasFiles(e)||!user||!cur())return;e.preventDefault();dragDepth=0;document.body.classList.remove('dropping');if(!e.target.closest('.card'))bulkImport(e.dataTransfer.files)});
 $('#ck').addEventListener('toggle',e=>{if(!e.target.open){ckShow=false;e.target.hidden=true}});
 applyTheme();
 render();
